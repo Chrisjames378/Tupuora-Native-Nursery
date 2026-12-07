@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-pounamu-50: #f1f8f5;
+  --color-pounamu-100: #dceee6;
+  --color-pounamu-200: #b8dcce;
+  --color-pounamu-500: #117a65;
+  --color-pounamu-600: #0f6856;
+  --color-pounamu-700: #0d5345;
+  --color-pounamu-800: #0b3f35;
+  --color-pounamu-900: #082b24;
+  --color-pounamu-950: #041915;
+
+  --color-kowhai-500: #d97706;
+  --color-kowhai-600: #b45309;
+  --color-kowhai-700: #92400e;
+
+  --color-canvas: #f4f6f4;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-seed {
+  background-color: #0f6856;
+}
+
+.bar-cut {
+  background-color: #b45309;
+}
+
+.bar-both {
+  background: linear-gradient(90deg, #0f6856 0%, #0f6856 50%, #b45309 50%, #b45309 100%);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

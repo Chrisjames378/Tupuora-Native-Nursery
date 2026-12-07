@@ -1,0 +1,6 @@
+{
+  "name": "Tupuora Native Nursery OS",
+  "description": "WINZ NZ $10k Start-Up & 24/7 Hybrid AI Nursery Suite for eco-sourced Aotearoa native propagation, potting mix, worm farm, road verges, rain radar, and polar pass tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

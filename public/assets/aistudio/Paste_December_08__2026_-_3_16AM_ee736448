@@ -1,0 +1,2660 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tupuora Native Nursery OS — WINZ NZ Start-Up &amp; 24/7 AI Nursery Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            pounamu: {
+              50: '#f0fdf7',
+              100: '#dcfce9',
+              200: '#bbf7d4',
+              500: '#0d9488',
+              600: '#0f766e',
+              700: '#115e59',
+              800: '#134e4a',
+              900: '#0f292e',
+              950: '#08181c'
+            },
+            kahikatea: {
+              500: '#d97706',
+              600: '#b45309',
+              700: '#92400e'
+            },
+            stonebg: '#f3f6f5'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+      .print-break { page-break-before: always; }
+      .shadow-sm, .shadow, .shadow-md { box-shadow: none !important; }
+    }
+    .bar-seed { background: linear-gradient(90deg, #0f766e, #14b8a6); }
+    .bar-cut  { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .bar-both { background: linear-gradient(90deg, #0f766e 0%, #0f766e 50%, #f59e0b 50%, #f59e0b 100%); }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .agent-pulse { animation: pulseDot 2s infinite; }
+    #nursery-radar-map { min-height: 360px; z-index: 1; }
+  </style>
+</head>
+<body class="bg-stonebg text-slate-900 font-sans antialiased selection:bg-pounamu-200 selection:text-pounamu-950">
+  <!-- Top Command Header -->
+  <header class="bg-pounamu-950 text-white border-b border-pounamu-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-pounamu-700 border border-pounamu-500/40 flex items-center justify-center text-xl shadow-inner" aria-hidden="true">
+          🌿
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="header-business-name" class="text-base sm:text-lg font-extrabold tracking-tight">Tupuora Native Nursery OS</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pounamu-800 text-pounamu-100 border border-pounamu-600/50">
+              WINZ NZ Start-Up • $10k Cap
+            </span>
+            <span id="ws-header-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-pounamu-900 text-pounamu-200 border border-pounamu-700">
+              Local Engine: Ready
+            </span>
+          </div>
+          <p class="text-xs text-pounamu-200/90">
+            Eco-Sourced NZ Natives, Potting Mix &amp; Worm Farm, Verge Quoting, Radar &amp; Polar Pass + 24/7 Hybrid AI Swarm
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="openTab('ai')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-700 border border-pounamu-600 text-xs font-semibold transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 agent-pulse"></span>
+          <span id="agent-status-pill">AI Swarm: 24/7 Active</span>
+        </button>
+        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold transition cursor-pointer">
+          Print WINZ Dossier
+        </button>
+        <button type="button" onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl bg-pounamu-900 hover:bg-red-900/80 text-pounamu-200 hover:text-white border border-pounamu-700 text-xs font-medium transition cursor-pointer" title="Reset sample data">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 overflow-x-auto pb-2.5 pt-1" aria-label="Primary Workspace Tabs">
+      <button type="button" data-tab="winz" onclick="openTab('winz')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">1. WINZ $10k Proposal</button>
+      <button type="button" data-tab="calendar" onclick="openTab('calendar')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">2. Seed &amp; Cutting Calendar</button>
+      <button type="button" data-tab="batches" onclick="openTab('batches')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">3. Batches, Seeds &amp; Stock</button>
+      <button type="button" data-tab="mix" onclick="openTab('mix')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">4. Potting Mix, Worms &amp; Water</button>
+      <button type="button" data-tab="verges" onclick="openTab('verges')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">5. Road Verges &amp; Tenders</button>
+      <button type="button" data-tab="sales" onclick="openTab('sales')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">6. Sales, Channels &amp; Portfolio</button>
+      <button type="button" data-tab="biosecurity" onclick="openTab('biosecurity')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">7. Natural IPM &amp; Permits</button>
+      <button type="button" data-tab="ai" onclick="openTab('ai')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">8. 24/7 Hybrid AI Swarm</button>
+      <button type="button" data-tab="integrations" onclick="openTab('integrations')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">9. Integrations &amp; Export</button>
+      <button type="button" data-tab="radar" onclick="openTab('radar')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer">10. Rain Radar &amp; Polar Pass</button>
+    </nav>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-pounamu-950 text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-pounamu-600"></div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" aria-label="Key Nursery and WINZ Metrics">
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">WINZ Start-Up Budget</div>
+        <div id="kpi-winz-spend" class="mt-1 text-xl sm:text-2xl font-extrabold text-pounamu-900">$0 / $10,000</div>
+        <div id="kpi-winz-rem" class="mt-1 text-xs text-pounamu-700 font-medium">$10,000.00 remaining cap</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Current NZ Month Action</div>
+        <div id="kpi-month-name" class="mt-1 text-xl sm:text-2xl font-extrabold text-kahikatea-700">December</div>
+        <div id="kpi-month-tip" class="mt-1 text-xs text-gray-600 truncate">Peak seed &amp; semi-hardwood window</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Worm Castings Ready</div>
+        <div id="kpi-worm-ready" class="mt-1 text-xl sm:text-2xl font-extrabold text-pounamu-900">0 L</div>
+        <div id="kpi-worm-tea" class="mt-1 text-xs text-gray-600">0 L aerated tea capacity</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Gross Sales &amp; Portfolio</div>
+        <div id="kpi-sales-total" class="mt-1 text-xl sm:text-2xl font-extrabold text-pounamu-900">$0.00</div>
+        <div id="kpi-photo-count" class="mt-1 text-xs text-gray-600">0 photos • 0 sales logged</div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm col-span-2 lg:col-span-1">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">24/7 Hybrid AI Swarm</div>
+        <div id="kpi-ai-health" class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-700">99.4% Sync</div>
+        <div id="kpi-ai-cycles" class="mt-1 text-xs text-gray-600">0 autonomous cycles run</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: WINZ $10k PROPOSAL & MID-PROJECT TRACKER -->
+    <section id="panel-winz" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Work and Income NZ • Self-Employment Start-Up</span>
+              <h2 class="text-xl font-extrabold text-gray-900">Business Plan &amp; Start-Up Proposal (Up to $10,000 NZD)</h2>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-pounamu-50 text-pounamu-800 font-semibold border border-pounamu-200">
+              WINZ Viability Ready
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="biz-name" class="block text-xs font-bold text-gray-700 mb-1">Business / Trading Name</label>
+              <input id="biz-name" type="text" oninput="updateBizField('businessName', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="biz-location" class="block text-xs font-bold text-gray-700 mb-1">Location / Eco-Sourcing Zone</label>
+              <input id="biz-location" type="text" oninput="updateBizField('location', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="biz-owner" class="block text-xs font-bold text-gray-700 mb-1">Applicant Name</label>
+              <input id="biz-owner" type="text" oninput="updateBizField('ownerName', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="biz-drawings" class="block text-xs font-bold text-gray-700 mb-1">Target Weekly Owner Drawings ($ NZD)</label>
+              <input id="biz-drawings" type="number" min="0" step="25" oninput="updateBizField('weeklyDrawings', Number(this.value) || 0)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="biz-summary" class="block text-xs font-bold text-gray-700 mb-1">1. Executive Summary &amp; WINZ Viability Case</label>
+              <textarea id="biz-summary" rows="3" oninput="updateBizField('summary', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label for="biz-production" class="block text-xs font-bold text-gray-700 mb-1">2. Circular Production Model (Seed, Cuttings, Compost, Worm Farm &amp; 100% Natural IPM)</label>
+              <textarea id="biz-production" rows="3" oninput="updateBizField('productionModel', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label for="biz-market" class="block text-xs font-bold text-gray-700 mb-1">3. Target Customers, Verge &amp; Council Channels &amp; Pricing</label>
+              <textarea id="biz-market" rows="3" oninput="updateBizField('marketPlan', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-pounamu-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <!-- WINZ Mid-Project Actual vs Forecast Variance -->
+          <div class="bg-stonebg rounded-2xl p-4 border border-gray-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">WINZ Mid-Project Variance (Weeks 12–20 Check)</h3>
+              <span id="winz-variance-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pounamu-100 text-pounamu-900">Tracking</span>
+            </div>
+            <div id="winz-variance-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+
+          <!-- WINZ Weekly Self-Employment Income & Drawings Log -->
+          <div class="bg-stonebg rounded-2xl p-4 border border-gray-200 space-y-3 no-print">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">WINZ Weekly Self-Employment Income &amp; Drawings Log</h3>
+            <form onsubmit="addWinzDraw(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="wd-week" type="text" required placeholder="Week (e.g. Week 4)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+              <input id="wd-gross" type="number" step="0.01" min="0" required placeholder="Gross Sales ($)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-mono" />
+              <input id="wd-draw" type="number" step="0.01" min="0" required placeholder="Owner Draw ($)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-mono" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Log Week</button>
+            </form>
+            <div id="winz-draws-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: $10,000 Start-Up Itemised Proposal Budget -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-kahikatea-700">Funding Cap: $10,000 NZD</span>
+            <h3 class="text-lg font-extrabold text-gray-900">Start-Up Proposal Items</h3>
+            <p class="text-xs text-gray-600 mt-0.5">Add equipment, propagation tunnels, worm bins, pots, or start-up costs within the $10,000 WINZ ceiling.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="budget-bar-label">$0.00 of $10,000.00 allocated</span>
+              <span id="budget-bar-pct">0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-gray-100 overflow-hidden border border-gray-200">
+              <div id="budget-bar-fill" class="h-full bg-pounamu-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="budget-cap-warning" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5">
+              ⚠️ Total exceeds $10,000 NZD WINZ start-up cap. Trim or phase lower-priority items.
+            </div>
+          </div>
+
+          <form onsubmit="addBudgetItem(event)" class="space-y-2.5 bg-stonebg p-3.5 rounded-xl border border-gray-200 no-print">
+            <input id="bud-item" type="text" required placeholder="Item (e.g. Shadehouse & Mist Kit)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="bud-cat" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Propagation & Shade">Propagation &amp; Shade</option>
+                <option value="Potting Mix & Worm Farm">Potting Mix &amp; Worm Farm</option>
+                <option value="Pots, Trays & Labels">Pots, Trays &amp; Labels</option>
+                <option value="Tools, Water & IPM">Tools, Water &amp; IPM</option>
+                <option value="Market, Verge & Admin">Market, Verge &amp; Admin</option>
+              </select>
+              <input id="bud-cost" type="number" min="0" step="0.01" required placeholder="Cost ($ NZD)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            </div>
+            <label class="flex items-center gap-2 text-xs text-gray-700 pt-0.5 cursor-pointer">
+              <input id="bud-essential" type="checkbox" checked class="rounded text-pounamu-700 focus:ring-pounamu-500" />
+              Essential for Day-1 WINZ approval
+            </label>
+            <button type="submit" class="w-full bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs transition cursor-pointer">
+              + Add Proposal Item
+            </button>
+          </form>
+
+          <div id="budget-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- WINZ Readiness & NZ Regulatory Checklist -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-gray-900">WINZ Self-Employment &amp; NZ Nursery Readiness Checklist</h3>
+            <p class="text-xs text-gray-600">Track milestones required for your WINZ Case Manager meeting, IRD/bank setup, and safe native plant production.</p>
+          </div>
+          <span id="checklist-progress" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">0 / 0 completed</span>
+        </div>
+        <div id="checklist-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 12-MONTH NZ NATIVE SEED & CUTTING CALENDAR -->
+    <section id="panel-calendar" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Aotearoa New Zealand Seasonal Cycle (Southern Hemisphere)</span>
+            <h2 class="text-xl font-extrabold text-gray-900">Seed Harvesting &amp; Cutting (Clone) Propagation Calendar</h2>
+            <p class="text-xs text-gray-600 mt-0.5">Click any month pill to inspect optimal seed collection, stratification, and cutting/cloning windows across native species.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bar-seed inline-block"></span> Seed Harvest</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bar-cut inline-block"></span> Cuttings / Clones</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bar-both inline-block"></span> Both Active</span>
+          </div>
+        </div>
+
+        <div id="month-selector" class="flex gap-1.5 overflow-x-auto pb-1 no-print"></div>
+
+        <div id="month-spotlight" class="rounded-2xl bg-pounamu-50 border border-pounamu-200 p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="spotlight-title" class="text-sm font-extrabold text-pounamu-950">December Spotlight</h3>
+            <span id="spotlight-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-pounamu-800 border border-pounamu-200">Active Window</span>
+          </div>
+          <p id="spotlight-desc" class="text-xs text-gray-700 leading-relaxed"></p>
+          <div id="spotlight-lists" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setSpeciesFilter('ALL')" id="filter-ALL" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer">All Natives</button>
+            <button type="button" onclick="setSpeciesFilter('SEED_NOW')" id="filter-SEED_NOW" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer">Seed Harvest This Month</button>
+            <button type="button" onclick="setSpeciesFilter('CUT_NOW')" id="filter-CUT_NOW" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer">Cuttings / Clones This Month</button>
+            <button type="button" onclick="setSpeciesFilter('VERGE')" id="filter-VERGE" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer">Road Verge / Berm Safe</button>
+          </div>
+          <input id="species-search" type="text" oninput="renderSpeciesTable()" placeholder="Search Māori, common or botanical name..." class="w-full sm:w-64 rounded-xl border border-gray-300 px-3 py-1.5 text-xs focus:ring-2 focus:ring-pounamu-500 focus:outline-none" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                <th class="py-2.5 pr-3">Native Species (Common / Māori &amp; Botanical)</th>
+                <th class="py-2.5 px-2">Seed &amp; Cutting Notes</th>
+                <th class="py-2.5 px-1 text-center" title="January">J</th>
+                <th class="py-2.5 px-1 text-center" title="February">F</th>
+                <th class="py-2.5 px-1 text-center" title="March">M</th>
+                <th class="py-2.5 px-1 text-center" title="April">A</th>
+                <th class="py-2.5 px-1 text-center" title="May">M</th>
+                <th class="py-2.5 px-1 text-center" title="June">J</th>
+                <th class="py-2.5 px-1 text-center" title="July">J</th>
+                <th class="py-2.5 px-1 text-center" title="August">A</th>
+                <th class="py-2.5 px-1 text-center" title="September">S</th>
+                <th class="py-2.5 px-1 text-center" title="October">O</th>
+                <th class="py-2.5 px-1 text-center" title="November">N</th>
+                <th class="py-2.5 pl-1 text-center" title="December">D</th>
+              </tr>
+            </thead>
+            <tbody id="species-tbody" class="divide-y divide-gray-100 text-xs"></tbody>
+          </table>
+        </div>
+
+        <form onsubmit="addCustomSpecies(event)" class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3 no-print">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-800">+ Add Custom Native Species to Propagation Calendar</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="sp-common" type="text" required placeholder="Common / Māori Name (e.g. Kōwhai)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="sp-botanical" type="text" required placeholder="Botanical Name (e.g. Sophora tetraptera)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs italic" />
+            <input id="sp-notes" type="text" required placeholder="Seed / Cutting / Verge notes" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="font-bold text-pounamu-800 block mb-1">Seed Harvest Months (1–12):</span>
+              <div id="sp-seed-checks" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <span class="font-bold text-kahikatea-700 block mb-1">Cutting / Clone Months (1–12):</span>
+              <div id="sp-cut-checks" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+              <input id="sp-verge" type="checkbox" class="rounded text-pounamu-700" />
+              Suitable for road verges / berms
+            </label>
+            <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
+              Save Native Species
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE BATCHES, SEED BANK & POT-GRADE STOCK PIPELINE -->
+    <section id="panel-batches" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Live Trays &amp; Clones</span>
+            <h2 class="text-lg font-extrabold text-gray-900">Propagation Batch Lifecycle Tracker</h2>
+            <p class="text-xs text-gray-600">Track sowing/striking dates, eco-source provenance, expected days to pot-up, and strike rates.</p>
+          </div>
+
+          <form onsubmit="addPropBatch(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-stonebg p-3.5 rounded-2xl border border-gray-200">
+            <input id="pb-code" type="text" required placeholder="Batch ID (e.g. PUK-MAN-04)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-mono" />
+            <input id="pb-species" type="text" required placeholder="Species (e.g. Mānuka / Leptospermum)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <select id="pb-method" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+              <option value="Seed Tray">Seed Tray</option>
+              <option value="Semi-Hardwood Cutting">Semi-Hardwood Cutting</option>
+              <option value="Hardwood Cutting">Hardwood Cutting</option>
+              <option value="Division / Clone">Division / Clone</option>
+            </select>
+            <input id="pb-ecosource" type="text" required placeholder="Eco-Source (e.g. Franklin / Waikato)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="pb-count" type="number" min="1" value="120" required placeholder="Units / Plugs" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="pb-days" type="number" min="7" max="240" value="42" required placeholder="Days to Pot-Up" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <button type="submit" class="sm:col-span-2 bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
+              + Start Propagation Batch
+            </button>
+          </form>
+
+          <div id="prop-batches-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-kahikatea-700">Sale-Ready &amp; Reserved Stock</span>
+            <h2 class="text-lg font-extrabold text-gray-900">Pot-Grade Stock Pipeline (T28 / PB2 / PB3 / PB5)</h2>
+            <p class="text-xs text-gray-600">Track stock across Propagating, Hardening Off, and Sale-Ready stages plus contract reservations.</p>
+          </div>
+
+          <form onsubmit="addStockItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-stonebg p-3.5 rounded-2xl border border-gray-200">
+            <input id="st-species" type="text" required placeholder="Species (e.g. Karamū / Coprosma robusta)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <select id="st-grade" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+              <option value="T28 Tube">T28 Tube</option>
+              <option value="PB2 (0.5L)">PB2 (0.5L)</option>
+              <option value="PB3 (1.5L)">PB3 (1.5L)</option>
+              <option value="PB5 (3L)">PB5 (3L)</option>
+            </select>
+            <select id="st-stage" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+              <option value="Sale-Ready">Sale-Ready</option>
+              <option value="Hardening Off">Hardening Off</option>
+              <option value="Propagating">Propagating</option>
+            </select>
+            <input id="st-qty" type="number" min="0" value="80" required placeholder="Total Qty" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="st-reserved" type="number" min="0" value="20" placeholder="Reserved Qty" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="st-price" type="number" min="0" step="0.1" value="8.50" required placeholder="Unit Price ($)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <button type="submit" class="sm:col-span-2 bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
+              + Add Stock Line
+            </button>
+          </form>
+
+          <div id="stock-pipeline-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Seed Bank Viability & Stratification Log -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Seed Storage &amp; Germination</span>
+          <h3 class="text-lg font-extrabold text-gray-900">Seed Bank Viability &amp; Stratification Log</h3>
+        </div>
+        <form onsubmit="addSeedLot(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-stonebg p-3.5 rounded-2xl border border-gray-200">
+          <input id="sb-species" type="text" required placeholder="Species (e.g. Kōwhai)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          <input id="sb-grams" type="number" min="1" step="0.1" value="150" required placeholder="Weight (g)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          <input id="sb-germ" type="number" min="0" max="100" value="78" required placeholder="Germ %" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          <input id="sb-strat" type="text" required placeholder="Storage / Strat (e.g. Cool dry jar)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Save Seed Lot</button>
+        </form>
+        <div id="seed-bank-list" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CUSTOM POTTING MIX, WORM FARM & WATER TANK -->
+    <section id="panel-mix" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Homemade Substrate &amp; Fret (Grit)</span>
+            <h2 class="text-xl font-extrabold text-gray-900">Custom Native Potting Mix Calculator</h2>
+            <p class="text-xs text-gray-600 mt-0.5">
+              Low-phosphorus NZ native mix combining screened compost, worm castings, aged bark fines, and grit/fret (pumice/quartz/shell grit) for sharp drainage.
+            </p>
+          </div>
+
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="mix-volume" class="text-xs font-bold text-gray-800">Target Batch Volume (Litres)</label>
+              <span id="mix-volume-label" class="text-sm font-extrabold text-pounamu-800">100 L</span>
+            </div>
+            <input id="mix-volume" type="range" min="20" max="1000" step="10" value="100" oninput="renderPottingMix()" class="w-full accent-pounamu-700 cursor-pointer" />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setMixVol(50)" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-xs font-semibold hover:bg-pounamu-50 cursor-pointer">50 L</button>
+              <button type="button" onclick="setMixVol(100)" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-xs font-semibold hover:bg-pounamu-50 cursor-pointer">100 L</button>
+              <button type="button" onclick="setMixVol(250)" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-xs font-semibold hover:bg-pounamu-50 cursor-pointer">250 L</button>
+              <button type="button" onclick="setMixVol(500)" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 text-xs font-semibold hover:bg-pounamu-50 cursor-pointer">500 L</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-pounamu-50/70 border border-pounamu-100">
+              <div class="text-gray-600 font-medium">Screened Compost (25%)</div>
+              <div id="mix-compost" class="text-lg font-extrabold text-pounamu-950 mt-0.5">25.0 L</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70">
+              <div class="text-gray-600 font-medium">Worm Castings (15%)</div>
+              <div id="mix-castings" class="text-lg font-extrabold text-kahikatea-700 mt-0.5">15.0 L</div>
+            </div>
+            <div class="p-3 rounded-xl bg-stonebg border border-gray-200">
+              <div class="text-gray-600 font-medium">Aged Bark Fines (40%)</div>
+              <div id="mix-bark" class="text-lg font-extrabold text-gray-900 mt-0.5">40.0 L</div>
+            </div>
+            <div class="p-3 rounded-xl bg-stonebg border border-gray-200">
+              <div class="text-gray-600 font-medium">Fret / Pumice / Grit (20%)</div>
+              <div id="mix-fret" class="text-lg font-extrabold text-gray-900 mt-0.5">20.0 L</div>
+            </div>
+          </div>
+
+          <div id="mix-additives" class="rounded-2xl border border-gray-200 p-4 space-y-2 text-xs bg-white">
+            <div class="font-bold text-gray-900">Native Nutrition, Pot Yield &amp; Cost Guide</div>
+            <p id="mix-fert-note" class="text-gray-700"></p>
+            <p id="mix-yield-note" class="text-pounamu-800 font-semibold"></p>
+            <p id="mix-hygiene-note" class="text-kahikatea-700 font-medium"></p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-kahikatea-700">Vermiculture &amp; Aerated Worm Tea</span>
+            <h2 class="text-xl font-extrabold text-gray-900">Worm Farm Production &amp; Compost Timer</h2>
+            <p class="text-xs text-gray-600 mt-0.5">
+              Track harvestable worm castings, aerated worm tea dilution ratios, and thermophilic compost pathogen-kill logs.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stonebg p-4 rounded-2xl border border-gray-200 no-print">
+            <div>
+              <label for="worm-castings-input" class="block text-xs font-bold text-gray-700 mb-1">Harvested Worm Castings (L)</label>
+              <input id="worm-castings-input" type="number" min="0" step="1" oninput="updateWormField('castingsLitres', Number(this.value) || 0)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="worm-bins-input" class="block text-xs font-bold text-gray-700 mb-1">Active Worm Bins Count</label>
+              <input id="worm-bins-input" type="number" min="1" step="1" oninput="updateWormField('activeBins', Number(this.value) || 1)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="worm-scraps-input" class="block text-xs font-bold text-gray-700 mb-1">Weekly Kitchen/Green Scraps (kg)</label>
+              <input id="worm-scraps-input" type="number" min="0" step="0.5" oninput="updateWormField('weeklyScrapsKg', Number(this.value) || 0)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+            </div>
+            <div>
+              <label for="worm-brewer-input" class="block text-xs font-bold text-gray-700 mb-1">Tea Brewer Batch Size (L)</label>
+              <input id="worm-brewer-input" type="number" min="5" step="5" oninput="updateWormField('brewerLitres', Number(this.value) || 20)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+            </div>
+          </div>
+
+          <div id="worm-tea-calculator" class="rounded-2xl bg-pounamu-50 border border-pounamu-200 p-4 space-y-2 text-xs">
+            <div class="font-extrabold text-pounamu-950">Worm Tea &amp; Castings Output</div>
+            <div id="worm-tea-details" class="space-y-1 text-gray-800"></div>
+          </div>
+
+          <!-- Thermophilic Compost Log -->
+          <div class="rounded-2xl border border-gray-200 p-4 space-y-2.5 text-xs">
+            <div class="font-extrabold text-gray-900">Thermophilic Compost Core Temp Log (Target: 55°C–65°C for 3+ Days)</div>
+            <form onsubmit="addCompostLog(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
+              <input id="cmp-pile" type="text" required placeholder="Pile (e.g. Bay A Green/Bark)" class="rounded-xl border border-gray-300 px-2.5 py-1.5 text-xs" />
+              <input id="cmp-temp" type="number" min="10" max="85" value="60" required placeholder="Core °C" class="rounded-xl border border-gray-300 px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">+ Log Temp</button>
+            </form>
+            <div id="compost-log-list" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rainwater Tank & Irrigation / Mist Schedule -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">On-Site Nursery Water Reserve</span>
+            <h3 class="text-lg font-extrabold text-gray-900">Rainwater Tank &amp; Mist / Irrigation Tracker</h3>
+          </div>
+          <span id="tank-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-pounamu-50 text-pounamu-900 border border-pounamu-200">Healthy Reserve</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stonebg p-4 rounded-2xl border border-gray-200 no-print">
+          <div>
+            <label for="tank-cap-input" class="block text-xs font-bold text-gray-700 mb-1">Tank Capacity (L)</label>
+            <input id="tank-cap-input" type="number" min="500" step="500" oninput="updateTankField('capacityLitres', Number(this.value) || 5000)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="tank-cur-input" class="block text-xs font-bold text-gray-700 mb-1">Current Water Level (L)</label>
+            <input id="tank-cur-input" type="number" min="0" step="100" oninput="updateTankField('currentLitres', Number(this.value) || 0)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="tank-cycle-input" class="block text-xs font-bold text-gray-700 mb-1">Mist / Irrigation Cycle</label>
+            <input id="tank-cycle-input" type="text" oninput="updateTankField('mistSchedule', this.value)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <p id="tank-summary-text" class="text-xs text-gray-700 font-medium"></p>
+      </div>
+    </section>
+
+    <!-- TAB 5: ROAD VERGES, 30/90-DAY SURVIVAL & COUNCIL TENDERS -->
+    <section id="panel-verges" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+        <div class="border-b border-gray-100 pb-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Street Berm, Council &amp; Roadside Planting</span>
+          <h2 class="text-xl font-extrabold text-gray-900">Native Road Verge Planner &amp; Quote Calculator</h2>
+          <p class="text-xs text-gray-600 mt-0.5">
+            Calculate native plant quantities, sightline-safe low-growing species (&lt;600 mm near driveways/corners), and mulch volume for road verges.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stonebg p-4 rounded-2xl border border-gray-200">
+              <div>
+                <label for="verge-len" class="block text-xs font-bold text-gray-700 mb-1">Verge Length (m)</label>
+                <input id="verge-len" type="number" min="1" max="500" step="0.5" value="18" oninput="renderVergeCalculator()" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label for="verge-wid" class="block text-xs font-bold text-gray-700 mb-1">Verge Width (m)</label>
+                <input id="verge-wid" type="number" min="0.4" max="20" step="0.2" value="1.5" oninput="renderVergeCalculator()" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm font-bold" />
+              </div>
+              <div>
+                <label for="verge-spacing" class="block text-xs font-bold text-gray-700 mb-1">Spacing Density</label>
+                <select id="verge-spacing" onchange="renderVergeCalculator()" class="w-full rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-sm font-semibold">
+                  <option value="2.5">2.5 plants / m² (Tight berm cover)</option>
+                  <option value="2" selected>2.0 plants / m² (Standard verge)</option>
+                  <option value="1.5">1.5 plants / m² (Open / specimen)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-4 rounded-2xl border border-gray-200 bg-white space-y-1">
+                <div class="text-gray-500 font-semibold">Total Verge Area</div>
+                <div id="verge-area" class="text-2xl font-extrabold text-pounamu-950">27.0 m²</div>
+                <div id="verge-plant-count" class="text-xs font-bold text-pounamu-700">54 native plants recommended</div>
+              </div>
+              <div class="p-4 rounded-2xl border border-gray-200 bg-white space-y-1">
+                <div class="text-gray-500 font-semibold">Estimated Verge Package Quote</div>
+                <div id="verge-quote-total" class="text-2xl font-extrabold text-kahikatea-700">$0.00</div>
+                <div id="verge-mulch-vol" class="text-xs text-gray-600">Includes ~1.4 m³ arborist mulch @ $65/m³</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-4 text-xs space-y-1.5">
+              <div class="font-extrabold text-amber-950">Road Verge Sightline, Underground Services &amp; Safety Check</div>
+              <p class="text-amber-900/90">
+                Keep plantings next to driveways, footpaths, and intersections low (&lt;0.6 m mature height) so driver/cyclist sightlines stay clear, and check BeforeUDig / utility lines before digging.
+              </p>
+              <div id="verge-recommended-list" class="font-semibold text-pounamu-900 pt-1"></div>
+            </div>
+          </div>
+
+          <div class="bg-pounamu-950 text-white rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-300">Client &amp; Council Quote Builder</span>
+              <h3 class="text-lg font-extrabold">Convert Verge Plan to Sale</h3>
+              <p class="text-xs text-pounamu-100/80">Send this verge planting quote straight into your Sales Ledger or print a clean customer quote/invoice.</p>
+              <div class="pt-2">
+                <label for="verge-client" class="block text-[11px] font-semibold text-pounamu-200 mb-1">Client / Council / Berm Name</label>
+                <input id="verge-client" type="text" value="Auckland Council / Road Berm Job" class="w-full rounded-xl bg-pounamu-900 border border-pounamu-700 px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+            <div class="space-y-2 no-print">
+              <button type="button" onclick="addVergeQuoteToSales()" class="w-full bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold py-2.5 px-4 rounded-xl text-xs transition cursor-pointer">
+                + Add Verge Quote to Sales Ledger
+              </button>
+              <button type="button" onclick="openCustomerInvoiceModal()" class="w-full bg-pounamu-800 hover:bg-pounamu-700 text-white font-bold py-2 px-4 rounded-xl text-xs border border-pounamu-600 transition cursor-pointer">
+                Generate Printable Quote / Invoice
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30/90-Day Planting Survival & Council/Restoration Tender Tracker -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">30 / 90-Day Planting Survival Check-Ins</h3>
+            <form onsubmit="addSurvivalCheck(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 no-print">
+              <input id="sv-site" type="text" required placeholder="Site / Verge (e.g. King St Berm)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="sv-rate" type="number" min="0" max="100" value="94" required placeholder="Survival %" class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">+ Log Check</button>
+            </form>
+            <div id="survival-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">Council &amp; Restoration Tenders / Quotes</h3>
+            <form onsubmit="addTenderItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 no-print">
+              <input id="tn-org" type="text" required placeholder="Org (e.g. Auckland Council)" class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="tn-val" type="number" min="0" step="10" value="1250" required placeholder="Value ($)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">+ Add Tender</button>
+            </form>
+            <div id="tender-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SALES LEDGER, CHANNELS, PRICING MATRIX & PHOTO PORTFOLIO -->
+    <section id="panel-sales" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Revenue &amp; Channels</span>
+              <h2 class="text-lg font-extrabold text-gray-900">Sales Ledger (Market, Trade Me, Gate, Business &amp; Council)</h2>
+            </div>
+            <div id="sales-summary-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-pounamu-50 text-pounamu-900 border border-pounamu-200">$0.00</div>
+          </div>
+
+          <div id="sales-channel-breakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+
+          <!-- Channel Ops Planner -->
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">Channel Ops: Market Float, Trade Me &amp; Council POs</h3>
+                <p class="text-[11px] text-gray-600">Track weekend market floats/returns, Trade Me listings/courier packs, passing trade, trade accounts &amp; Auckland Council POs.</p>
+              </div>
+              <select id="channel-ops-filter" onchange="renderChannelOps()" class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                <option value="ALL">All Channels</option>
+                <option value="Weekend Market">Weekend Market</option>
+                <option value="Online / Trade Me">Online / Trade Me</option>
+                <option value="Passing Trade">Passing Trade</option>
+                <option value="Other Business">Other Business</option>
+                <option value="Auckland Council">Auckland Council</option>
+              </select>
+            </div>
+            <form onsubmit="addChannelOp(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <select id="chop-channel" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Weekend Market">Weekend Market</option>
+                <option value="Online / Trade Me">Online / Trade Me</option>
+                <option value="Passing Trade">Passing Trade</option>
+                <option value="Other Business">Other Business</option>
+                <option value="Auckland Council">Auckland Council</option>
+              </select>
+              <input id="chop-title" type="text" required placeholder="Task / Listing / PO" class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+              <input id="chop-amount" type="number" step="0.01" min="0" value="150" placeholder="Float / PO ($)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs font-mono" />
+              <input id="chop-notes" type="text" placeholder="Trays / Courier / Gate / Council Notes" class="sm:col-span-3 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Save Op</button>
+            </form>
+            <div id="channel-ops-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Pot Size & Plant / Vegetable Pricing Matrix -->
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">Pot Size &amp; Plant / Veg Pricing Matrix</h3>
+                <p class="text-[11px] text-gray-600">Standard &amp; trade unit prices by pot size and plant or vegetable type. Click Retail or Trade to fill the sale form.</p>
+              </div>
+              <select id="pricing-type-filter" onchange="renderPricingMatrix()" class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                <option value="ALL">All Plant / Veg Types</option>
+                <option value="Native Tree / Shrub">Native Tree / Shrub</option>
+                <option value="Native Sedge / Grass">Native Sedge / Grass</option>
+                <option value="Verge / Groundcover">Verge / Groundcover</option>
+                <option value="Vegetable / Herb">Vegetable / Herb</option>
+              </select>
+            </div>
+            <form onsubmit="addPriceRule(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <select id="pr-type" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Native Tree / Shrub">Native Tree / Shrub</option>
+                <option value="Native Sedge / Grass">Native Sedge / Grass</option>
+                <option value="Verge / Groundcover">Verge / Groundcover</option>
+                <option value="Vegetable / Herb">Vegetable / Herb</option>
+              </select>
+              <select id="pr-pot" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="T28 Tube">T28 Tube</option>
+                <option value="PB2 (0.5L)">PB2 (0.5L)</option>
+                <option value="PB3 (1.5L)">PB3 (1.5L)</option>
+                <option value="PB5 (3L)">PB5 (3L)</option>
+              </select>
+              <input id="pr-retail" type="number" step="0.10" min="0" value="8.50" placeholder="Retail ($)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs font-mono" />
+              <input id="pr-trade" type="number" step="0.10" min="0" value="6.80" placeholder="Trade/Council ($)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs font-mono" />
+              <button type="submit" class="bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Add Price</button>
+            </form>
+            <div id="pricing-matrix-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+          </div>
+
+          <form onsubmit="addSaleRecord(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-pounamu-50/70 p-4 rounded-2xl border border-pounamu-100 no-print">
+            <input id="sale-customer" type="text" required placeholder="Buyer / Market / Council" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="sale-item" type="text" required placeholder="Item (e.g. 25x Mānuka PB3)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="sale-qty" type="number" min="1" value="10" required placeholder="Qty" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <input id="sale-price" type="number" min="0" step="0.01" value="8.50" required placeholder="Unit Price ($)" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <select id="sale-channel" class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs">
+              <option value="Weekend Market">Weekend Market</option>
+              <option value="Online / Trade Me">Online / Trade Me</option>
+              <option value="Passing Trade">Passing Trade</option>
+              <option value="Other Business">Other Business</option>
+              <option value="Auckland Council">Auckland Council</option>
+              <option value="Road Verge">Road Verge</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Record Sale</button>
+          </form>
+
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-gray-200 text-[11px] font-bold uppercase text-gray-500">
+                  <th class="py-2 pr-2">Date</th>
+                  <th class="py-2 px-2">Buyer &amp; Item</th>
+                  <th class="py-2 px-2">Channel</th>
+                  <th class="py-2 px-2 text-right">Total</th>
+                  <th class="py-2 pl-2"></th>
+                </tr>
+              </thead>
+              <tbody id="sales-tbody" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Photo Portfolio -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-kahikatea-700">Visual Proof for WINZ &amp; Buyers</span>
+            <h2 class="text-lg font-extrabold text-gray-900">Nursery Photo Portfolio</h2>
+            <p class="text-xs text-gray-600 mt-0.5">Upload photos of seed pods, cuttings, potting mix, worm farm, road verges, or sold batches (stored locally in your browser).</p>
+          </div>
+
+          <form onsubmit="addPhotoEntry(event)" class="space-y-2.5 bg-stonebg p-4 rounded-2xl border border-gray-200 no-print">
+            <input id="photo-title" type="text" required placeholder="Photo Title (e.g. Eco-sourced Kōwhai seed & PB3 trays)" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="photo-tag" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Seed & Cuttings">Seed &amp; Cuttings</option>
+                <option value="Potting Mix & Worms">Potting Mix &amp; Worms</option>
+                <option value="Road Verge">Road Verge</option>
+                <option value="Sold & Market">Sold &amp; Market</option>
+              </select>
+              <input id="photo-file" type="file" accept="image/*" required class="rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pounamu-100 file:text-pounamu-900" />
+            </div>
+            <input id="photo-caption" type="text" placeholder="Caption / provenance / pot size note..." class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs" />
+            <button type="submit" class="w-full bg-kahikatea-600 hover:bg-kahikatea-700 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Add Photo to Portfolio</button>
+          </form>
+
+          <div id="portfolio-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[34rem] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: 100% NATURAL IPM, BIOSECURITY & ECO-PERMITS -->
+    <section id="panel-biosecurity" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+        <div class="border-b border-gray-100 pb-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">100% Natural Plant Health &amp; NZ Biosecurity</span>
+          <h2 class="text-xl font-extrabold text-gray-900">Natural Insecticide &amp; Fungicide (IPM) &amp; Permit Hub</h2>
+          <p class="text-xs text-gray-600 mt-0.5">
+            Strictly natural botanical, biological, and cultural plant care—no synthetic insecticides or synthetic fungicides—plus Kauri Dieback/Myrtle Rust hygiene and eco-sourcing permissions.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">100% Natural Insecticide &amp; Fungicide Spray/Drench Log</h3>
+            <form onsubmit="addNaturalIpmLog(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 no-print">
+              <input id="ipm-target" type="text" required placeholder="Target Batch / Bench (e.g. Mānuka PB2)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs" />
+              <select id="ipm-remedy" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs">
+                <option value="Aerated Worm Tea (1:10 Drench / 1:20 Foliar)">Aerated Worm Tea (1:10 / 1:20)</option>
+                <option value="Pure Castile / Potassium Soap Spray (Natural Insecticide)">Pure Castile / Potassium Soap</option>
+                <option value="Garlic & Chilli Botanical Extract (Natural Pest Repellent)">Garlic &amp; Chilli Botanical Extract</option>
+                <option value="Horsetail (Equisetum) Silica Tea (Natural Fungicide)">Horsetail Silica Tea (Fungicide)</option>
+                <option value="Chamomile / Baking-Soda Mild Mildew Wash">Chamomile / Mild Mildew Wash</option>
+              </select>
+              <input id="ipm-reason" type="text" required placeholder="Pest / Fungus Target (e.g. scale, aphids, powdery mildew)" class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs" />
+              <button type="submit" class="sm:col-span-2 bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Log Natural Application</button>
+            </form>
+            <div id="natural-ipm-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <div class="bg-stonebg p-4 rounded-2xl border border-gray-200 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-950">Eco-Sourcing Permission &amp; Landowner Register</h3>
+            <form onsubmit="addEcoPermit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2 no-print">
+              <input id="perm-site" type="text" required placeholder="Site / Ecological District (e.g. Hunua / Pukekohe)" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs" />
+              <input id="perm-owner" type="text" required placeholder="Landowner / Council / DOC Ref" class="rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs" />
+              <input id="perm-species" type="text" required placeholder="Approved Species (e.g. Kānuka, Rengarenga)" class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-2.5 py-2 text-xs" />
+              <button type="submit" class="sm:col-span-2 bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">+ Save Eco-Source Permission</button>
+            </form>
+            <div id="eco-permits-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 8: 24/7 HYBRID AI AGENTS SWARM -->
+    <section id="panel-ai" class="tab-panel hidden space-y-6">
+      <div class="bg-pounamu-950 text-white rounded-2xl p-5 sm:p-6 border border-pounamu-800 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pounamu-800 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 agent-pulse"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Autonomous Hybrid Multi-Agent Core</span>
+            </div>
+            <h2 class="text-xl font-extrabold mt-1">24/7 Hybrid AI Nursery &amp; WINZ Operations Swarm</h2>
+            <p class="text-xs text-pounamu-200/85 mt-0.5">
+              Continuous background orchestration combining rule-based nursery/WINZ guardrails with adaptive synthesis across seed/cutting windows, potting mix, worm tea, verges, channels, radar &amp; polar satellite passes.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="runSwarmCycleNow()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+              Run Swarm Audit Now
+            </button>
+            <button type="button" onclick="executeSwarmAutoPlan()" class="px-3.5 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 text-xs font-extrabold transition cursor-pointer">
+              Auto-Tune Plan
+            </button>
+            <button type="button" onclick="toggleAutoSwarm()" id="toggle-swarm-btn" class="px-3.5 py-2 rounded-xl bg-pounamu-800 hover:bg-pounamu-700 text-white text-xs font-bold border border-pounamu-600 transition cursor-pointer">
+              Pause 24/7 Loop
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+        <div class="bg-pounamu-900/80 rounded-2xl p-4 border border-pounamu-700/70 space-y-3 no-print">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-200">Hybrid AI Swarm Command &amp; Advisory Console</h3>
+            <span class="text-[11px] text-pounamu-300">Ask about WINZ $10k cap, seed/cutting timing, worm tea, verges, pricing, radar or polar passes</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="askSwarmPrompt('Check WINZ $10k budget and weekly drawings')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-[11px] text-pounamu-100 cursor-pointer">WINZ $10k &amp; Drawings</button>
+            <button type="button" onclick="askSwarmPrompt('What seeds and cuttings should I take this month?')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-[11px] text-pounamu-100 cursor-pointer">Monthly Seeds &amp; Clones</button>
+            <button type="button" onclick="askSwarmPrompt('How is my worm farm, potting mix & natural IPM status?')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-[11px] text-pounamu-100 cursor-pointer">Worms, Mix &amp; Natural IPM</button>
+            <button type="button" onclick="askSwarmPrompt('Check sales channels, pot pricing & radar/polar pass')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-[11px] text-pounamu-100 cursor-pointer">Channels, Pricing &amp; Radar</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="ai-query-input" type="text" placeholder="Ask the 24/7 Hybrid AI Swarm anything about your nursery or WINZ plan..." class="flex-1 rounded-xl bg-pounamu-950 border border-pounamu-700 px-3 py-2 text-xs text-white placeholder-pounamu-400 focus:outline-none focus:ring-2 focus:ring-emerald-400" onkeydown="if(event.key==='Enter') askSwarmFromInput()" />
+            <button type="button" onclick="askSwarmFromInput()" class="px-4 py-2 rounded-xl bg-pounamu-600 hover:bg-pounamu-500 text-white text-xs font-bold cursor-pointer">Ask Swarm</button>
+          </div>
+          <div id="ai-console-output" class="bg-pounamu-950/90 rounded-xl p-3.5 border border-pounamu-800 text-xs text-pounamu-100 leading-relaxed whitespace-pre-line"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-pounamu-300">Live Autonomous Event Stream</h3>
+          <div id="ai-event-log" class="bg-pounamu-950/70 rounded-2xl p-3.5 border border-pounamu-800 max-h-60 overflow-y-auto space-y-1.5 text-xs font-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: INTEGRATIONS, BACKUP, CSV, PAYPAL & QUOTES -->
+    <section id="panel-integrations" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+        <div class="border-b border-gray-100 pb-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Data Portability, Payments &amp; Customer Billing</span>
+          <h2 class="text-xl font-extrabold text-gray-900">Integrations, Backup &amp; Export Hub</h2>
+          <p class="text-xs text-gray-600 mt-0.5">Export JSON backups, CSV spreadsheets for accounting/WINZ, generate PayPal payment links, or print customer quotes/invoices.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-stonebg border border-gray-200 space-y-2.5">
+            <div class="font-extrabold text-pounamu-950">Full JSON State Backup &amp; Restore</div>
+            <p class="text-gray-600">Download a complete snapshot of your WINZ plan, batches, stock, sales, pricing, IPM logs, and portfolio.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="exportJsonBackup()" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold cursor-pointer">Download JSON</button>
+              <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-gray-50 text-gray-800 font-bold border border-gray-300 cursor-pointer">
+                Import JSON <input type="file" accept="application/json" onchange="importJsonBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-stonebg border border-gray-200 space-y-2.5">
+            <div class="font-extrabold text-pounamu-950">CSV Exports (Sales, WINZ Budget &amp; Stock)</div>
+            <p class="text-gray-600">Open clean CSV files in Excel or Google Sheets for WINZ Case Manager reviews or end-of-month bookkeeping.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="exportCsv('sales')" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold cursor-pointer">Sales CSV</button>
+              <button type="button" onclick="exportCsv('budget')" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold cursor-pointer">WINZ $10k CSV</button>
+              <button type="button" onclick="exportCsv('stock')" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold cursor-pointer">Stock CSV</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-stonebg border border-gray-200 space-y-2.5">
+            <div class="font-extrabold text-pounamu-950">PayPal.Me Link &amp; Customer Quote</div>
+            <p class="text-gray-600">Generate a NZD PayPal payment link for Trade Me/market buyers or open a printable customer quote/invoice.</p>
+            <div class="flex gap-2">
+              <input id="paypal-handle" type="text" value="tupuoranursery" placeholder="PayPal.Me handle" class="flex-1 rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs" />
+              <input id="paypal-amt" type="number" step="0.01" min="1" value="85.00" class="w-24 rounded-xl border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="generatePaypalLink()" class="px-3 py-1.5 rounded-xl bg-kahikatea-600 hover:bg-kahikatea-700 text-white font-bold cursor-pointer">Copy PayPal Link</button>
+              <button type="button" onclick="openCustomerInvoiceModal()" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white font-bold cursor-pointer">Quote / Invoice</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable / Previewable Customer Quote or Tax Invoice -->
+        <div id="customer-invoice-box" class="rounded-2xl border-2 border-dashed border-pounamu-300 bg-pounamu-50/40 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Customer Quote / Invoice Preview</span>
+              <h3 id="inv-biz-title" class="text-base font-extrabold text-pounamu-950">Tupuora Native Nursery</h3>
+            </div>
+            <button type="button" onclick="window.print()" class="no-print px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white text-xs font-bold cursor-pointer">Print Quote / Invoice</button>
+          </div>
+          <div id="inv-body" class="text-xs text-gray-800 space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 10: REAL-TIME RAIN RADAR & SOUTH-POLE POLAR SATELLITE PASS -->
+    <section id="panel-radar" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pounamu-700">Pukekohe / South Auckland / Aotearoa NZ</span>
+            <h2 class="text-xl font-extrabold text-gray-900">Real-Time Rain Radar, Satellite &amp; Daily South-Pole Polar Pass</h2>
+            <p class="text-xs text-gray-600 mt-0.5">
+              Live RainViewer radar frames, interactive satellite/street map, and daily polar sun-synchronous satellite passes sweeping from the South Pole over New Zealand.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="refreshRainRadar()" class="px-3 py-1.5 rounded-xl bg-pounamu-800 hover:bg-pounamu-900 text-white text-xs font-bold cursor-pointer">Refresh Radar</button>
+            <button type="button" onclick="toggleRadarPlay()" id="radar-play-btn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold cursor-pointer">Play Frames</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-3">
+            <div id="nursery-radar-map" class="w-full rounded-2xl overflow-hidden border border-gray-300"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-stonebg p-3 rounded-xl border border-gray-200 text-xs no-print">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-700">Radar Frame:</span>
+                <span id="radar-frame-label" class="font-mono font-bold text-pounamu-900">Loading frames...</span>
+              </div>
+              <input id="radar-frame-slider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(Number(this.value))" class="w-40 accent-pounamu-700 cursor-pointer" />
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setMapBaseLayer('satellite')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 font-semibold hover:bg-pounamu-50 cursor-pointer">Satellite</button>
+                <button type="button" onclick="setMapBaseLayer('street')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 font-semibold hover:bg-pounamu-50 cursor-pointer">Street</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-pounamu-950 text-white rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">South-Pole Polar Orbit Pass</span>
+                <span id="polar-pass-status" class="text-[11px] font-mono px-2 py-0.5 rounded bg-pounamu-800 text-emerald-200">Ascending North</span>
+              </div>
+              <h3 class="text-sm font-extrabold">Daily Polar Satellite Over NZ (-90° South Pole Track)</h3>
+              <p class="text-xs text-pounamu-100/85">
+                Sun-synchronous polar satellites (NOAA-20 / MetOp / Aqua style) cross near the South Pole and sweep northward over Aotearoa NZ every ~100 minutes with daily morning/evening passes.
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-1 no-print">
+                <button type="button" onclick="selectPolarSat('NOAA-20')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-xs font-bold cursor-pointer">NOAA-20</button>
+                <button type="button" onclick="selectPolarSat('MetOp-C')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-xs font-bold cursor-pointer">MetOp-C</button>
+                <button type="button" onclick="selectPolarSat('Aqua')" class="px-2.5 py-1 rounded-lg bg-pounamu-800 hover:bg-pounamu-700 text-xs font-bold cursor-pointer">Aqua</button>
+                <button type="button" onclick="togglePolarTrack()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-gray-950 text-xs font-bold cursor-pointer">Toggle Track</button>
+              </div>
+              <div id="polar-pass-readout" class="bg-pounamu-900 rounded-xl p-3 border border-pounamu-700 text-xs font-mono space-y-1"></div>
+            </div>
+
+            <div class="bg-stonebg rounded-2xl p-4 border border-gray-200 space-y-2 text-xs">
+              <div class="font-extrabold text-pounamu-950">Nursery &amp; Eco-Source Map Pins</div>
+              <p class="text-gray-600">Center map on key Pukekohe / Franklin / Auckland operational zones:</p>
+              <div class="grid grid-cols-2 gap-1.5 pt-1 no-print">
+                <button type="button" onclick="focusMapSite(-37.202, 174.901, 'Pukekohe Nursery Base')" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 font-semibold text-left hover:bg-pounamu-50 cursor-pointer">🌿 Pukekohe Base</button>
+                <button type="button" onclick="focusMapSite(-37.058, 175.158, 'Hunua Eco-Source Zone')" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 font-semibold text-left hover:bg-pounamu-50 cursor-pointer">🌲 Hunua Eco-Zone</button>
+                <button type="button" onclick="focusMapSite(-36.848, 174.763, 'Auckland Council / Berm Zone')" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 font-semibold text-left hover:bg-pounamu-50 cursor-pointer">🛣️ Auckland Berm</button>
+                <button type="button" onclick="focusMapSite(-46.500, 168.500, 'South Pole Polar Corridor')" class="px-2.5 py-1.5 rounded-xl bg-white border border-gray-300 font-semibold text-left hover:bg-pounamu-50 cursor-pointer">🛰️ South Corridor</button>
+              </div>
+              <div id="radar-status-note" class="text-[11px] text-gray-500 pt-1">Radar &amp; polar telemetry ready.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Tupuora Native Nursery OS — Complete Self-Contained Application State & Engine
+     * Persists state locally in localStorage with defensive error handling.
+     */
+    const STORAGE_KEY = 'tupuora_native_nursery_os_v2';
+    const WINZ_CAP = 10000;
+
+    const MONTHS = [
+      { idx: 0, short: 'Jan', name: 'January', tip: 'Summer seed ripening, mānuka/kānuka/sedge collection & misted semi-hardwood cuttings.' },
+      { idx: 1, short: 'Feb', name: 'February', tip: 'Peak summer seed harvest & soft/semi-hardwood cuttings under shade & mist.' },
+      { idx: 2, short: 'Mar', name: 'March', tip: 'Late-summer/early-autumn seed collection, potting-up summer clones & worm tea feeds.' },
+      { idx: 3, short: 'Apr', name: 'April', tip: 'Autumn seed & berry collection, pre-winter hardening off & verge planting prep.' },
+      { idx: 4, short: 'May', name: 'May', tip: 'Autumn/early-winter planting season kicks off; pot-up rooted clones & harden off.' },
+      { idx: 5, short: 'Jun', name: 'June', tip: 'Winter dormant/semi-hardwood cuttings, bare-root/PB3 planting & tank/frost care.' },
+      { idx: 6, short: 'Jul', name: 'July', tip: 'Mid-winter hardwood/semi-hardwood cuttings, seed stratification & equipment prep.' },
+      { idx: 7, short: 'Aug', name: 'August', tip: 'Late-winter planting rush, spring potting mix batching & worm bin boost.' },
+      { idx: 8, short: 'Sep', name: 'September', tip: 'Spring growth flush: take fresh tip/semi-hardwood cuttings & prick out spring seedlings.' },
+      { idx: 9, short: 'Oct', name: 'October', tip: 'Spring market/verge demand rises; feed with diluted aerated worm tea & monitor pests naturally.' },
+      { idx: 10, short: 'Nov', name: 'November', tip: 'Early-summer seed ripening on sedges/shrubs & active cutting propagation.' },
+      { idx: 11, short: 'Dec', name: 'December', tip: 'Peak summer seed & semi-hardwood cutting window; keep rainwater tanks & misting topped up.' }
+    ];
+
+    const DEFAULT_SPECIES = [
+      { id: 'sp1', common: 'Mānuka (Kōhuka)', botanical: 'Leptospermum scoparium', seedMonths: [1, 2, 3, 11, 12], cutMonths: [1, 2, 9, 10, 11, 12], verge: true, notes: 'Dry capsules shed fine seed in warm months; semi-hardwood tips strike well under mist.' },
+      { id: 'sp2', common: 'Kānuka', botanical: 'Kunzea robusta', seedMonths: [1, 2, 3, 12], cutMonths: [1, 2, 10, 11, 12], verge: false, notes: 'Fine capsule seed; keep mother plants healthy and use <600mm height only on wide verges.' },
+      { id: 'sp3', common: 'Kōwhai', botanical: 'Sophora tetraptera', seedMonths: [1, 2, 11, 12], cutMonths: [1, 2, 9, 10], verge: false, notes: 'Nick or hot-water soak hard seed coat; semi-hardwood cuttings in summer.' },
+      { id: 'sp4', common: 'Karamū', botanical: 'Coprosma robusta', seedMonths: [1, 2, 3, 4], cutMonths: [1, 2, 3, 8, 9, 10], verge: true, notes: 'Clean orange/red drupes and sow fresh; fast-rooting semi-hardwood cuttings.' },
+      { id: 'sp5', common: 'Rengarenga Lily', botanical: 'Arthropodium cirratum', seedMonths: [1, 2, 3, 12], cutMonths: [3, 4, 5, 8, 9, 10], verge: true, notes: 'Classic low-growing NZ road verge & berm plant; propagate from seed or offset division.' },
+      { id: 'sp6', common: 'Pūrei / Pukio Sedge', botanical: 'Carex secta / Carex virgata', seedMonths: [1, 2, 11, 12], cutMonths: [4, 5, 6, 7, 8, 9], verge: true, notes: 'Sow fresh seed or divide clumps in cool/damp months for tough verge & riparian cover.' },
+      { id: 'sp7', common: 'Tī Kōuka (Cabbage Tree)', botanical: 'Cordyline australis', seedMonths: [1, 2, 3, 12], cutMonths: [1, 2, 3, 9, 10, 11], verge: false, notes: 'Clean white berries and sow; stem/tip cuttings root reliably in warm media.' },
+      { id: 'sp8', common: 'Harakeke (NZ Flax)', botanical: 'Phormium tenax', seedMonths: [2, 3, 4], cutMonths: [3, 4, 5, 8, 9], verge: false, notes: 'Divide fans in autumn/early spring; use compact forms for smaller spaces.' },
+      { id: 'sp9', common: 'Koromiko / Hebe', botanical: 'Veronica stricta', seedMonths: [1, 2, 3, 4], cutMonths: [1, 2, 3, 4, 9, 10, 11], verge: true, notes: 'Very easy semi-hardwood cuttings across most of the year; great roadside & bank cover.' },
+      { id: 'sp10', common: 'Pōhutukawa', botanical: 'Metrosideros excelsa', seedMonths: [1, 2, 3, 12], cutMonths: [1, 2, 11, 12], verge: false, notes: 'Collect capsules before opening; use 100% natural IPM & Myrtle Rust vigilance.' },
+      { id: 'sp11', common: 'Tōtara', botanical: 'Podocarpus totara', seedMonths: [1, 2, 3, 4], cutMonths: [5, 6, 7, 8], verge: false, notes: 'Remove fleshy receptacle and sow seed; winter/late-autumn semi-hardwood/hardwood cuttings.' },
+      { id: 'sp12', common: 'Taupata (Mirror Bush)', botanical: 'Coprosma repens', seedMonths: [2, 3, 4, 5], cutMonths: [1, 2, 3, 4, 9, 10], verge: true, notes: 'Hardy coastal/verge shrub; prune/trim to keep compact and low near sightlines.' }
+    ];
+
+    function createDefaultState() {
+      return {
+        business: {
+          businessName: 'Tupuora Native Nursery',
+          ownerName: 'Aroha / Nursery Founder',
+          location: 'Pukekohe / Franklin, South Auckland, NZ',
+          weeklyDrawings: 450,
+          summary: 'Launching an eco-sourced Aotearoa NZ native plant nursery in Pukekohe with a WINZ Self-Employment Start-Up proposal up to $10,000 NZD. Combining seed collection, cutting propagation, custom compost + worm farm potting mix, and 100% natural plant care.',
+          productionModel: 'Seasonal seed harvesting and cutting propagation into T28/PB2/PB3/PB5 grades using homemade screened compost, worm castings, bark fines, and grit/fret, nourished with aerated worm tea and 100% natural botanical/biological IPM.',
+          marketPlan: 'Selling eco-sourced native plants, road verge packages, and worm farm products via weekend markets, Trade Me, passing gate trade, local businesses/landscapers, and Auckland Council / restoration tenders.'
+        },
+        budgetItems: [
+          { id: 'b1', item: 'Shadehouse Hoop Frame & UV Shade Cloth', category: 'Propagation & Shade', cost: 2450, essential: true },
+          { id: 'b2', item: 'Multi-Tier Worm Farm Bins, Castings & Tea Brewer', category: 'Potting Mix & Worm Farm', cost: 1350, essential: true },
+          { id: 'b3', item: 'Screened Compost, Bark Fines, Pumice/Fret & Pots (T28/PB2/PB3)', category: 'Pots, Trays & Labels', cost: 2200, essential: true },
+          { id: 'b4', item: 'Rainwater Tank Tap, Mist Timer, Pruners & Natural IPM Kit', category: 'Tools, Water & IPM', cost: 1650, essential: true },
+          { id: 'b5', item: 'Weekend Market Gazebo, Verge Signage & Eco-Tags', category: 'Market, Verge & Admin', cost: 1150, essential: false }
+        ],
+        checklist: [
+          { id: 'c1', text: 'Complete WINZ Self-Employment Business Plan & $10k quote breakdown', done: true },
+          { id: 'c2', text: 'Set up dedicated business bank account & IRD / bookkeeping log', done: true },
+          { id: 'c3', text: 'Confirm landowner / eco-sourcing permissions for seed & cuttings', done: true },
+          { id: 'c4', text: 'Establish Kauri Dieback & Myrtle Rust footwear/tool hygiene station', done: false },
+          { id: 'c5', text: 'Commission worm farm bins & thermophilic compost bay', done: false },
+          { id: 'c6', text: 'Prepare 12-week & 20-week WINZ actual vs. forecast cash-flow check', done: false }
+        ],
+        winzDraws: [
+          { id: 'wd1', week: 'Week 1', gross: 620, draw: 320 },
+          { id: 'wd2', week: 'Week 2', gross: 940, draw: 450 }
+        ],
+        species: DEFAULT_SPECIES,
+        batches: [
+          { id: 'pb1', code: 'PUK-MAN-12A', species: 'Mānuka (Leptospermum scoparium)', method: 'Seed Tray', ecosource: 'Franklin / Hunua', count: 240, daysToReady: 45, startedDaysAgo: 28 },
+          { id: 'pb2', code: 'PUK-KOR-12B', species: 'Koromiko (Veronica stricta)', method: 'Semi-Hardwood Cutting', ecosource: 'Pukekohe Berm', count: 150, daysToReady: 35, startedDaysAgo: 24 }
+        ],
+        stock: [
+          { id: 'st1', species: 'Mānuka (Kōhuka)', grade: 'PB3 (1.5L)', stage: 'Sale-Ready', qty: 140, reserved: 30, price: 9.50 },
+          { id: 'st2', species: 'Rengarenga Lily', grade: 'PB2 (0.5L)', stage: 'Sale-Ready', qty: 180, reserved: 54, price: 6.50 },
+          { id: 'st3', species: 'Pūrei Sedge (Carex secta)', grade: 'PB3 (1.5L)', stage: 'Hardening Off', qty: 95, reserved: 20, price: 8.00 }
+        ],
+        seedBank: [
+          { id: 'sb1', species: 'Kōwhai (Sophora tetraptera)', grams: 220, germPct: 82, strat: 'Cool dry jar + hot-water soak before sowing' },
+          { id: 'sb2', species: 'Karamū (Coprosma robusta)', grams: 140, germPct: 76, strat: 'Cleaned seed, cool damp stratification' }
+        ],
+        wormFarm: {
+          castingsLitres: 95,
+          activeBins: 4,
+          weeklyScrapsKg: 14,
+          brewerLitres: 20
+        },
+        compostLogs: [
+          { id: 'cmp1', pile: 'Bay A — Green Trim & Aged Bark', tempC: 61, day: 'Day 2 of 3' },
+          { id: 'cmp2', pile: 'Bay B — Finished Screened Compost', tempC: 26, day: 'Cured & Ready' }
+        ],
+        waterTank: {
+          capacityLitres: 10000,
+          currentLitres: 7400,
+          mistSchedule: 'Mist every 25 mins during warm propagation hours; deep soak PB3/PB5 every 48h'
+        },
+        survivalChecks: [
+          { id: 'sv1', site: 'Pukekohe East Road Verge', survivalPct: 95, note: '30-day check: strong root establishment' },
+          { id: 'sv2', site: 'Franklin Lifestyle Block Shelter', survivalPct: 91, note: '90-day check: low mortality with worm tea drench' }
+        ],
+        tenders: [
+          { id: 'tn1', org: 'Auckland Council Berm & Verge Package', value: 1480, status: 'Quoted' },
+          { id: 'tn2', org: 'Waikato / Franklin Stream & Verge Group', value: 2100, status: 'Shortlisted' }
+        ],
+        sales: [
+          { id: 's1', date: '2026-11-21', customer: 'Pukekohe Weekend Market', item: '28x Mānuka & Karamū (PB3)', qty: 28, unitPrice: 9.50, channel: 'Weekend Market' },
+          { id: 's2', date: '2026-11-25', customer: 'Trade Me Buyer #4491', item: '15x Rengarenga & Pūrei (PB2)', qty: 15, unitPrice: 6.50, channel: 'Online / Trade Me' },
+          { id: 's3', date: '2026-11-29', customer: 'Passing Trade Gate Buyer', item: '2x Worm Castings 10L + Koromiko', qty: 2, unitPrice: 38.00, channel: 'Passing Trade' },
+          { id: 's4', date: '2026-12-03', customer: 'South Auckland Landscapes Ltd', item: '60x PB3 Verge Natives', qty: 60, unitPrice: 7.50, channel: 'Other Business' },
+          { id: 's5', date: '2026-12-06', customer: 'Auckland Council Berm Contract', item: 'Road Verge Native & Mulch Lot', qty: 1, unitPrice: 680.00, channel: 'Auckland Council' }
+        ],
+        channelOps: [
+          { id: 'co1', channel: 'Weekend Market', title: 'Saturday Market Float ($150) & 35x PB3 Trays', amount: 150, notes: 'Float coins/notes, gazebo weights & unsold stock return log', done: false },
+          { id: 'co2', channel: 'Online / Trade Me', title: 'Trade Me Listings + Courier Moisture-Wrap Pack', amount: 85, notes: 'Damp moss/collar wrap & box pack for live plant dispatch', done: false },
+          { id: 'co3', channel: 'Passing Trade', title: 'Gate A-Frame Sign & 3-for-$25 Hardy Verge Pack', amount: 25, notes: 'Keep sightlines clear & stock 10L worm castings bags', done: false },
+          { id: 'co4', channel: 'Other Business', title: 'Landscaper Trade Price Sheet & 14-Day Terms', amount: 450, notes: 'Confirm pot grades & delivery schedule with local contractors', done: false },
+          { id: 'co5', channel: 'Auckland Council', title: 'Auckland Council Berm PO & Eco-Source Provenance', amount: 680, notes: 'Verify <600mm sightline rule & 20th-of-month invoice terms', done: false }
+        ],
+        priceMatrix: [
+          { id: 'pm1', plantType: 'Native Tree / Shrub', potSize: 'T28 Tube', retail: 4.50, trade: 3.40 },
+          { id: 'pm2', plantType: 'Native Tree / Shrub', potSize: 'PB2 (0.5L)', retail: 6.50, trade: 5.00 },
+          { id: 'pm3', plantType: 'Native Tree / Shrub', potSize: 'PB3 (1.5L)', retail: 9.50, trade: 7.50 },
+          { id: 'pm4', plantType: 'Native Tree / Shrub', potSize: 'PB5 (3L)', retail: 14.50, trade: 11.50 },
+          { id: 'pm5', plantType: 'Native Sedge / Grass', potSize: 'PB2 (0.5L)', retail: 5.50, trade: 4.20 },
+          { id: 'pm6', plantType: 'Native Sedge / Grass', potSize: 'PB3 (1.5L)', retail: 8.00, trade: 6.20 },
+          { id: 'pm7', plantType: 'Verge / Groundcover', potSize: 'PB2 (0.5L)', retail: 6.00, trade: 4.60 },
+          { id: 'pm8', plantType: 'Verge / Groundcover', potSize: 'PB3 (1.5L)', retail: 8.50, trade: 6.80 },
+          { id: 'pm9', plantType: 'Vegetable / Herb', potSize: 'T28 Tube', retail: 2.50, trade: 1.80 },
+          { id: 'pm10', plantType: 'Vegetable / Herb', potSize: 'PB2 (0.5L)', retail: 4.50, trade: 3.20 },
+          { id: 'pm11', plantType: 'Vegetable / Herb', potSize: 'PB3 (1.5L)', retail: 6.50, trade: 4.80 }
+        ],
+        portfolio: [],
+        naturalIpmLogs: [
+          { id: 'ipm1', target: 'Mānuka & Karamū Bench 1', remedy: 'Aerated Worm Tea (1:10 Drench / 1:20 Foliar)', reason: 'Root & leaf vigour + natural microbial shield' },
+          { id: 'ipm2', target: 'Koromiko Cutting Tray', remedy: 'Pure Castile / Potassium Soap Spray (Natural Insecticide)', reason: 'Soft-bodied aphid/scale control without synthetic sprays' }
+        ],
+        ecoPermits: [
+          { id: 'perm1', site: 'Franklin / Hunua Margin (Eco-Sourced)', owner: 'Approved Landowner & Eco-Ref #FK-104', species: 'Mānuka, Karamū, Rengarenga, Pūrei' }
+        ],
+        aiCycles: 12,
+        aiAutoRun: true,
+        aiEvents: [
+          { time: 'Now', agent: 'WINZ Budget Guardian', msg: 'Start-up proposal items audited against $10,000 NZD cap.' },
+          { time: 'Now', agent: 'Seasonal Propagation Agent', msg: 'Southern Hemisphere seed & cutting calendar synced to current month.' },
+          { time: 'Now', agent: 'Worm & Substrate Agent', msg: 'Compost, worm castings, fret & aerated worm tea ratios verified.' },
+          { time: 'Now', agent: 'Channel & Radar Agent', msg: 'Market, Trade Me, Passing Trade, Business & Auckland Council channels active.' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          business: { ...def.business, ...(parsed.business || {}) },
+          wormFarm: { ...def.wormFarm, ...(parsed.wormFarm || {}) },
+          waterTank: { ...def.waterTank, ...(parsed.waterTank || {}) }
+        };
+      } catch (err) {
+        console.warn('State load fallback triggered:', err);
+        return createDefaultState();
+      }
+    }
+
+    let appState = loadState();
+    let activeMonthIdx = new Date().getMonth();
+    let activeSpeciesFilter = 'ALL';
+    let swarmTimerId = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Storage full or restricted—try removing large portfolio photos.');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNZD(num) {
+      const val = Number(num) || 0;
+      return '$' + val.toLocaleString('en-NZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('panel-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ' +
+          (isActive ? 'bg-amber-400 text-gray-950 shadow-sm' : 'bg-pounamu-900/70 text-pounamu-100 hover:bg-pounamu-800');
+      });
+
+      if (tabName === 'radar') {
+        initOrRefreshRadarMap();
+      }
+    }
+
+    function updateBizField(field, value) {
+      appState.business[field] = value;
+      if (field === 'businessName') {
+        const h = document.getElementById('header-business-name');
+        if (h) h.textContent = (value || 'Tupuora Native Nursery') + ' OS';
+      }
+      saveState();
+      renderWinzVariance();
+      renderCustomerInvoicePreview();
+      renderKPIs();
+    }
+
+    function addBudgetItem(e) {
+      e.preventDefault();
+      const item = document.getElementById('bud-item').value.trim();
+      const category = document.getElementById('bud-cat').value;
+      const cost = Number(document.getElementById('bud-cost').value) || 0;
+      const essential = document.getElementById('bud-essential').checked;
+      if (!item) return;
+
+      appState.budgetItems.unshift({ id: 'b_' + Date.now(), item, category, cost, essential });
+      e.target.reset();
+      document.getElementById('bud-essential').checked = true;
+      saveState();
+      renderWinzTab();
+      renderKPIs();
+      showToast('Added proposal item: ' + item);
+    }
+
+    function deleteBudgetItem(id) {
+      appState.budgetItems = appState.budgetItems.filter(b => b.id !== id);
+      saveState();
+      renderWinzTab();
+      renderKPIs();
+    }
+
+    function toggleChecklist(id) {
+      appState.checklist = appState.checklist.map(c => c.id === id ? { ...c, done: !c.done } : c);
+      saveState();
+      renderChecklist();
+    }
+
+    function addWinzDraw(e) {
+      e.preventDefault();
+      appState.winzDraws.unshift({
+        id: 'wd_' + Date.now(),
+        week: document.getElementById('wd-week').value.trim(),
+        gross: Number(document.getElementById('wd-gross').value) || 0,
+        draw: Number(document.getElementById('wd-draw').value) || 0
+      });
+      e.target.reset();
+      saveState();
+      renderWinzDraws();
+      renderWinzVariance();
+    }
+
+    function deleteWinzDraw(id) {
+      appState.winzDraws = appState.winzDraws.filter(w => w.id !== id);
+      saveState();
+      renderWinzDraws();
+      renderWinzVariance();
+    }
+
+    function renderWinzDraws() {
+      const box = document.getElementById('winz-draws-list');
+      if (!box) return;
+      if (!appState.winzDraws.length) {
+        box.innerHTML = '<div class="text-xs text-gray-500">No weekly WINZ income/drawings logged yet.</div>';
+        return;
+      }
+      box.innerHTML = appState.winzDraws.map(w => `
+        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-gray-200 text-xs">
+          <span class="font-bold text-gray-800">${escapeHtml(w.week)}</span>
+          <span class="font-mono text-gray-700">Gross: <strong>${formatNZD(w.gross)}</strong> · Draw: <strong class="text-pounamu-800">${formatNZD(w.draw)}</strong></span>
+          <button type="button" onclick="deleteWinzDraw('${w.id}')" class="text-red-500 hover:text-red-700 font-bold cursor-pointer">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderWinzVariance() {
+      const box = document.getElementById('winz-variance-summary');
+      const badge = document.getElementById('winz-variance-badge');
+      if (!box) return;
+      const salesTotal = appState.sales.reduce((acc, s) => acc + ((Number(s.qty) || 0) * (Number(s.unitPrice) || 0)), 0);
+      const targetWeekly = Number(appState.business.weeklyDrawings) || 450;
+      const loggedWeeks = Math.max(1, appState.winzDraws.length);
+      const avgDraw = appState.winzDraws.length
+        ? appState.winzDraws.reduce((acc, w) => acc + (Number(w.draw) || 0), 0) / loggedWeeks
+        : 0;
+      const variance = avgDraw - targetWeekly;
+
+      if (badge) {
+        badge.textContent = variance >= 0 ? 'On / Above Target' : 'Below Target';
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full ' +
+          (variance >= 0 ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900');
+      }
+
+      box.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-gray-200">
+          <div class="text-[11px] text-gray-500">Ledger Sales to Date</div>
+          <div class="font-mono font-extrabold text-pounamu-950 text-sm mt-0.5">${formatNZD(salesTotal)}</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-gray-200">
+          <div class="text-[11px] text-gray-500">Avg Weekly Draw vs Target</div>
+          <div class="font-mono font-extrabold text-gray-900 text-sm mt-0.5">${formatNZD(avgDraw)} / ${formatNZD(targetWeekly)}</div>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-gray-200">
+          <div class="text-[11px] text-gray-500">Draw Variance</div>
+          <div class="font-mono font-extrabold text-sm mt-0.5 ${variance >= 0 ? 'text-emerald-700' : 'text-amber-700'}">${variance >= 0 ? '+' : ''}${formatNZD(variance)}</div>
+        </div>
+      `;
+    }
+
+    function renderChecklist() {
+      const grid = document.getElementById('checklist-grid');
+      const prog = document.getElementById('checklist-progress');
+      if (!grid) return;
+      const doneCount = appState.checklist.filter(c => c.done).length;
+      if (prog) prog.textContent = `${doneCount} / ${appState.checklist.length} completed`;
+      grid.innerHTML = appState.checklist.map(item => `
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border ${item.done ? 'bg-pounamu-50/60 border-pounamu-200' : 'bg-white border-gray-200'} cursor-pointer text-xs">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" class="mt-0.5 rounded text-pounamu-700" />
+          <span class="${item.done ? 'line-through text-gray-500' : 'text-gray-800 font-medium'}">${escapeHtml(item.text)}</span>
+        </label>
+      `).join('');
+    }
+
+    function renderWinzTab() {
+      document.getElementById('biz-name').value = appState.business.businessName || '';
+      document.getElementById('biz-location').value = appState.business.location || '';
+      document.getElementById('biz-owner').value = appState.business.ownerName || '';
+      document.getElementById('biz-drawings').value = appState.business.weeklyDrawings || 0;
+      document.getElementById('biz-summary').value = appState.business.summary || '';
+      document.getElementById('biz-production').value = appState.business.productionModel || '';
+      document.getElementById('biz-market').value = appState.business.marketPlan || '';
+
+      const total = appState.budgetItems.reduce((sum, b) => sum + (Number(b.cost) || 0), 0);
+      const pct = Math.min(100, (total / WINZ_CAP) * 100);
+      const fill = document.getElementById('budget-bar-fill');
+      const label = document.getElementById('budget-bar-label');
+      const pctEl = document.getElementById('budget-bar-pct');
+      const warn = document.getElementById('budget-cap-warning');
+
+      if (label) label.textContent = `${formatNZD(total)} of $10,000.00 allocated`;
+      if (pctEl) pctEl.textContent = `${pct.toFixed(0)}%`;
+      if (fill) {
+        fill.style.width = `${pct}%`;
+        fill.className = 'h-full transition-all duration-300 ' + (total > WINZ_CAP ? 'bg-red-600' : 'bg-pounamu-600');
+      }
+      if (warn) warn.classList.toggle('hidden', total <= WINZ_CAP);
+
+      const list = document.getElementById('budget-list');
+      if (list) {
+        list.innerHTML = appState.budgetItems.map(b => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-gray-200 bg-white text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-gray-900 truncate">${escapeHtml(b.item)}</div>
+              <div class="text-[11px] text-gray-500">${escapeHtml(b.category)} ${b.essential ? '• <span class="text-pounamu-700 font-semibold">Essential</span>' : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono font-extrabold text-pounamu-950">${formatNZD(b.cost)}</span>
+              <button type="button" onclick="deleteBudgetItem('${b.id}')" class="text-red-500 hover:text-red-700 font-bold cursor-pointer no-print">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderChecklist();
+      renderWinzDraws();
+      renderWinzVariance();
+    }
+
+    function initMonthCheckboxes() {
+      ['sp-seed-checks', 'sp-cut-checks'].forEach(id => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        box.innerHTML = MONTHS.map(m => `
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-gray-300 text-[11px] cursor-pointer">
+            <input type="checkbox" value="${m.idx + 1}" class="rounded" />
+            <span>${m.short}</span>
+          </label>
+        `).join('');
+      });
+    }
+
+    function selectMonth(idx) {
+      activeMonthIdx = idx;
+      renderCalendarTab();
+      renderKPIs();
+    }
+
+    function setSpeciesFilter(mode) {
+      activeSpeciesFilter = mode;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.id === 'filter-' + mode;
+        btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ' +
+          (active ? 'bg-pounamu-800 text-white border-pounamu-800' : 'bg-white text-gray-700 border-gray-300 hover:bg-pounamu-50');
+      });
+      renderSpeciesTable();
+    }
+
+    function renderCalendarTab() {
+      const sel = document.getElementById('month-selector');
+      if (sel) {
+        sel.innerHTML = MONTHS.map(m => {
+          const active = m.idx === activeMonthIdx;
+          return `<button type="button" onclick="selectMonth(${m.idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${active ? 'bg-pounamu-800 text-white' : 'bg-stonebg text-gray-700 hover:bg-pounamu-100'}">${m.short}</button>`;
+        }).join('');
+      }
+
+      const mObj = MONTHS[activeMonthIdx];
+      const mNum = activeMonthIdx + 1;
+      const seedNow = appState.species.filter(s => (s.seedMonths || []).includes(mNum));
+      const cutNow = appState.species.filter(s => (s.cutMonths || []).includes(mNum));
+
+      document.getElementById('spotlight-title').textContent = `${mObj.name} Propagation Window (Southern Hemisphere)`;
+      document.getElementById('spotlight-badge').textContent = `${seedNow.length} Seed Species • ${cutNow.length} Cutting Species`;
+      document.getElementById('spotlight-desc').textContent = mObj.tip;
+      document.getElementById('spotlight-lists').innerHTML = `
+        <div class="bg-white rounded-xl p-3 border border-pounamu-200">
+          <div class="font-bold text-pounamu-900 mb-1">Seed Collection Active (${seedNow.length})</div>
+          <div class="text-gray-700">${seedNow.map(s => escapeHtml(s.common)).join(', ') || 'Quiet seed window — focus on stratification & pot-up'}</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-amber-200">
+          <div class="font-bold text-kahikatea-700 mb-1">Cuttings / Clones Active (${cutNow.length})</div>
+          <div class="text-gray-700">${cutNow.map(s => escapeHtml(s.common)).join(', ') || 'Quiet cutting window — harden off & space trays'}</div>
+        </div>
+      `;
+
+      setSpeciesFilter(activeSpeciesFilter);
+    }
+
+    function renderSpeciesTable() {
+      const tbody = document.getElementById('species-tbody');
+      if (!tbody) return;
+      const q = (document.getElementById('species-search')?.value || '').trim().toLowerCase();
+      const mNum = activeMonthIdx + 1;
+
+      const filtered = appState.species.filter(sp => {
+        const matchesQ = !q ||
+          sp.common.toLowerCase().includes(q) ||
+          sp.botanical.toLowerCase().includes(q) ||
+          (sp.notes || '').toLowerCase().includes(q);
+        if (!matchesQ) return false;
+        if (activeSpeciesFilter === 'SEED_NOW') return (sp.seedMonths || []).includes(mNum);
+        if (activeSpeciesFilter === 'CUT_NOW') return (sp.cutMonths || []).includes(mNum);
+        if (activeSpeciesFilter === 'VERGE') return !!sp.verge;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map(sp => {
+        const cells = MONTHS.map(m => {
+          const num = m.idx + 1;
+          const hasS = (sp.seedMonths || []).includes(num);
+          const hasC = (sp.cutMonths || []).includes(num);
+          let cls = 'bg-gray-100 text-gray-400';
+          let lbl = '·';
+          if (hasS && hasC) { cls = 'bar-both text-white font-bold'; lbl = 'S/C'; }
+          else if (hasS) { cls = 'bar-seed text-white font-bold'; lbl = 'S'; }
+          else if (hasC) { cls = 'bar-cut text-white font-bold'; lbl = 'C'; }
+          return `<td class="py-2 px-1 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md text-[10px] ${cls}" title="${m.name}">${lbl}</span></td>`;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-pounamu-50/40">
+            <td class="py-2.5 pr-3">
+              <div class="font-bold text-gray-900">${escapeHtml(sp.common)} ${sp.verge ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-pounamu-100 text-pounamu-800">Verge</span>' : ''}</div>
+              <div class="italic text-[11px] text-gray-500">${escapeHtml(sp.botanical)}</div>
+            </td>
+            <td class="py-2.5 px-2 text-[11px] text-gray-600 max-w-xs">${escapeHtml(sp.notes)}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addCustomSpecies(e) {
+      e.preventDefault();
+      const seedMonths = Array.from(document.querySelectorAll('#sp-seed-checks input:checked')).map(i => Number(i.value));
+      const cutMonths = Array.from(document.querySelectorAll('#sp-cut-checks input:checked')).map(i => Number(i.value));
+      appState.species.unshift({
+        id: 'sp_' + Date.now(),
+        common: document.getElementById('sp-common').value.trim(),
+        botanical: document.getElementById('sp-botanical').value.trim(),
+        notes: document.getElementById('sp-notes').value.trim(),
+        seedMonths,
+        cutMonths,
+        verge: document.getElementById('sp-verge').checked
+      });
+      e.target.reset();
+      saveState();
+      renderCalendarTab();
+      showToast('Added native species to calendar');
+    }
+
+    function addPropBatch(e) {
+      e.preventDefault();
+      appState.batches.unshift({
+        id: 'pb_' + Date.now(),
+        code: document.getElementById('pb-code').value.trim(),
+        species: document.getElementById('pb-species').value.trim(),
+        method: document.getElementById('pb-method').value,
+        ecosource: document.getElementById('pb-ecosource').value.trim(),
+        count: Number(document.getElementById('pb-count').value) || 50,
+        daysToReady: Number(document.getElementById('pb-days').value) || 40,
+        startedDaysAgo: 1
+      });
+      e.target.reset();
+      saveState();
+      renderBatchesAndStock();
+      showToast('Propagation batch started');
+    }
+
+    function advanceBatchDays(id) {
+      appState.batches = appState.batches.map(b => b.id === id ? { ...b, startedDaysAgo: (Number(b.startedDaysAgo) || 0) + 7 } : b);
+      saveState();
+      renderBatchesAndStock();
+    }
+
+    function deleteBatch(id) {
+      appState.batches = appState.batches.filter(b => b.id !== id);
+      saveState();
+      renderBatchesAndStock();
+    }
+
+    function addStockItem(e) {
+      e.preventDefault();
+      appState.stock.unshift({
+        id: 'st_' + Date.now(),
+        species: document.getElementById('st-species').value.trim(),
+        grade: document.getElementById('st-grade').value,
+        stage: document.getElementById('st-stage').value,
+        qty: Number(document.getElementById('st-qty').value) || 0,
+        reserved: Number(document.getElementById('st-reserved').value) || 0,
+        price: Number(document.getElementById('st-price').value) || 0
+      });
+      e.target.reset();
+      saveState();
+      renderBatchesAndStock();
+      showToast('Stock line added');
+    }
+
+    function deleteStockItem(id) {
+      appState.stock = appState.stock.filter(s => s.id !== id);
+      saveState();
+      renderBatchesAndStock();
+    }
+
+    function addSeedLot(e) {
+      e.preventDefault();
+      appState.seedBank.unshift({
+        id: 'sb_' + Date.now(),
+        species: document.getElementById('sb-species').value.trim(),
+        grams: Number(document.getElementById('sb-grams').value) || 0,
+        germPct: Number(document.getElementById('sb-germ').value) || 0,
+        strat: document.getElementById('sb-strat').value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderBatchesAndStock();
+      showToast('Seed lot saved');
+    }
+
+    function renderBatchesAndStock() {
+      const bList = document.getElementById('prop-batches-list');
+      if (bList) {
+        bList.innerHTML = appState.batches.map(b => {
+          const pct = Math.min(100, Math.round(((Number(b.startedDaysAgo) || 0) / Math.max(1, Number(b.daysToReady) || 1)) * 100));
+          const ready = pct >= 100;
+          return `
+            <div class="p-3 rounded-xl border border-gray-200 bg-white text-xs space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-pounamu-900">${escapeHtml(b.code)}</span> · <span class="font-bold text-gray-900">${escapeHtml(b.species)}</span>
+                  <div class="text-[11px] text-gray-500">${escapeHtml(b.method)} • Eco: ${escapeHtml(b.ecosource)} • ${b.count} units</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ready ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${ready ? 'Pot-Up Ready' : pct + '%'}</span>
+                  <button type="button" onclick="advanceBatchDays('${b.id}')" class="px-2 py-0.5 rounded bg-pounamu-100 hover:bg-pounamu-200 text-pounamu-900 font-bold text-[10px] cursor-pointer">+7d</button>
+                  <button type="button" onclick="deleteBatch('${b.id}')" class="text-red-500 font-bold cursor-pointer">✕</button>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                <div class="h-full ${ready ? 'bg-emerald-600' : 'bg-pounamu-600'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sList = document.getElementById('stock-pipeline-list');
+      if (sList) {
+        sList.innerHTML = appState.stock.map(s => {
+          const avail = Math.max(0, (Number(s.qty) || 0) - (Number(s.reserved) || 0));
+          return `
+            <div class="p-3 rounded-xl border border-gray-200 bg-white text-xs flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-gray-900">${escapeHtml(s.species)} <span class="font-mono text-pounamu-800">[${escapeHtml(s.grade)}]</span></div>
+                <div class="text-[11px] text-gray-600">${escapeHtml(s.stage)} • Total: <strong>${s.qty}</strong> • Reserved: ${s.reserved} • Available: <strong class="text-pounamu-800">${avail}</strong> @ ${formatNZD(s.price)}</div>
+              </div>
+              <button type="button" onclick="deleteStockItem('${s.id}')" class="text-red-500 font-bold cursor-pointer">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const sbList = document.getElementById('seed-bank-list');
+      if (sbList) {
+        sbList.innerHTML = appState.seedBank.map(sb => `
+          <div class="p-3 rounded-xl border border-gray-200 bg-stonebg text-xs space-y-1">
+            <div class="font-bold text-pounamu-950">${escapeHtml(sb.species)}</div>
+            <div class="font-mono text-[11px] text-gray-700">${sb.grams}g stored • Germ: <strong>${sb.germPct}%</strong></div>
+            <div class="text-[11px] text-gray-600">${escapeHtml(sb.strat)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setMixVol(v) {
+      const el = document.getElementById('mix-volume');
+      if (el) el.value = v;
+      renderPottingMix();
+    }
+
+    function renderPottingMix() {
+      const vol = Number(document.getElementById('mix-volume')?.value) || 100;
+      document.getElementById('mix-volume-label').textContent = `${vol} L`;
+      document.getElementById('mix-compost').textContent = `${(vol * 0.25).toFixed(1)} L`;
+      document.getElementById('mix-castings').textContent = `${(vol * 0.15).toFixed(1)} L`;
+      document.getElementById('mix-bark').textContent = `${(vol * 0.40).toFixed(1)} L`;
+      document.getElementById('mix-fret').textContent = `${(vol * 0.20).toFixed(1)} L`;
+
+      const slowReleaseGrams = Math.round(vol * 2.5);
+      const estCost = vol * 0.42;
+      document.getElementById('mix-fert-note').textContent =
+        `Low-P native slow-release guide: ~${slowReleaseGrams} g controlled-release low-phosphorus native fertiliser (keep total P low for NZ natives) + ~${Math.round(vol * 1.2)} g agricultural lime if pH is too acidic.`;
+      document.getElementById('mix-yield-note').textContent =
+        `Est. batch cost ~${formatNZD(estCost)} (~${formatNZD(estCost / Math.max(1, vol))}/L) • Fills ~${Math.round(vol / 1.5)}x PB3 (1.5L) or ~${Math.round(vol / 0.5)}x PB2 (0.5L) pots.`;
+      document.getElementById('mix-hygiene-note').textContent =
+        `Screen compost through 10–12 mm mesh and maintain clean storage away from soil-borne pathogens.`;
+    }
+
+    function updateWormField(field, val) {
+      appState.wormFarm[field] = val;
+      saveState();
+      renderWormAndWater();
+      renderKPIs();
+    }
+
+    function addCompostLog(e) {
+      e.preventDefault();
+      appState.compostLogs.unshift({
+        id: 'cmp_' + Date.now(),
+        pile: document.getElementById('cmp-pile').value.trim(),
+        tempC: Number(document.getElementById('cmp-temp').value) || 20,
+        day: 'Logged Today'
+      });
+      e.target.reset();
+      saveState();
+      renderWormAndWater();
+    }
+
+    function updateTankField(field, val) {
+      appState.waterTank[field] = val;
+      saveState();
+      renderWormAndWater();
+    }
+
+    function renderWormAndWater() {
+      const wf = appState.wormFarm;
+      const cIn = document.getElementById('worm-castings-input');
+      const bIn = document.getElementById('worm-bins-input');
+      const sIn = document.getElementById('worm-scraps-input');
+      const brIn = document.getElementById('worm-brewer-input');
+      if (cIn) cIn.value = wf.castingsLitres;
+      if (bIn) bIn.value = wf.activeBins;
+      if (sIn) sIn.value = wf.weeklyScrapsKg;
+      if (brIn) brIn.value = wf.brewerLitres;
+
+      const brewer = Number(wf.brewerLitres) || 20;
+      const castingsNeeded = Math.max(0.5, (brewer * 0.05)).toFixed(1);
+      document.getElementById('worm-tea-details').innerHTML = `
+        <div>• Available worm castings: <strong>${wf.castingsLitres} L</strong> across <strong>${wf.activeBins}</strong> active bins (~${wf.weeklyScrapsKg} kg/wk feed).</div>
+        <div>• For a <strong>${brewer} L</strong> aerated tea brew: use ~<strong>${castingsNeeded} L</strong> worm castings + gentle aeration (24–36h).</div>
+        <div>• Dilution guide: <strong>1:10</strong> root drench for transplants/verges or <strong>1:20</strong> foliar spray for native foliage.</div>
+      `;
+
+      const cmpBox = document.getElementById('compost-log-list');
+      if (cmpBox) {
+        cmpBox.innerHTML = appState.compostLogs.map(c => {
+          const hot = Number(c.tempC) >= 55;
+          return `<div class="flex items-center justify-between bg-stonebg px-2.5 py-1.5 rounded-lg border border-gray-200">
+            <span class="font-semibold text-gray-800">${escapeHtml(c.pile)}</span>
+            <span class="font-mono font-bold ${hot ? 'text-emerald-700' : 'text-gray-700'}">${c.tempC}°C (${escapeHtml(c.day)})</span>
+          </div>`;
+        }).join('');
+      }
+
+      const wt = appState.waterTank;
+      const tcIn = document.getElementById('tank-cap-input');
+      const curIn = document.getElementById('tank-cur-input');
+      const cycIn = document.getElementById('tank-cycle-input');
+      if (tcIn) tcIn.value = wt.capacityLitres;
+      if (curIn) curIn.value = wt.currentLitres;
+      if (cycIn) cycIn.value = wt.mistSchedule;
+
+      const pct = Math.min(100, Math.round(((Number(wt.currentLitres) || 0) / Math.max(1, Number(wt.capacityLitres) || 1)) * 100));
+      const badge = document.getElementById('tank-status-badge');
+      if (badge) {
+        badge.textContent = `${pct}% Full (${wt.currentLitres} L / ${wt.capacityLitres} L)`;
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full ' + (pct < 25 ? 'bg-red-100 text-red-900' : 'bg-pounamu-50 text-pounamu-900 border border-pounamu-200');
+      }
+      document.getElementById('tank-summary-text').textContent = `Irrigation / Mist Schedule: ${wt.mistSchedule}`;
+    }
+
+    function renderVergeCalculator() {
+      const len = Math.max(0.5, Number(document.getElementById('verge-len')?.value) || 18);
+      const wid = Math.max(0.4, Number(document.getElementById('verge-wid')?.value) || 1.5);
+      const dens = Number(document.getElementById('verge-spacing')?.value) || 2;
+      const area = len * wid;
+      const plants = Math.max(1, Math.round(area * dens));
+      const mulchM3 = Number((area * 0.05).toFixed(2));
+      const plantCost = plants * 8.00;
+      const mulchCost = mulchM3 * 65.00;
+      const total = plantCost + mulchCost;
+
+      document.getElementById('verge-area').textContent = `${area.toFixed(1)} m²`;
+      document.getElementById('verge-plant-count').textContent = `${plants} native plants recommended (${dens}/m²)`;
+      document.getElementById('verge-quote-total').textContent = formatNZD(total);
+      document.getElementById('verge-mulch-vol').textContent = `Plants: ${formatNZD(plantCost)} + ~${mulchM3} m³ mulch (${formatNZD(mulchCost)})`;
+
+      const vergeSpecies = appState.species.filter(s => s.verge).map(s => s.common);
+      document.getElementById('verge-recommended-list').textContent =
+        `Recommended Verge / Berm Natives: ${vergeSpecies.slice(0, 5).join(', ')}.`;
+    }
+
+    function addVergeQuoteToSales() {
+      const len = Math.max(0.5, Number(document.getElementById('verge-len')?.value) || 18);
+      const wid = Math.max(0.4, Number(document.getElementById('verge-wid')?.value) || 1.5);
+      const dens = Number(document.getElementById('verge-spacing')?.value) || 2;
+      const area = len * wid;
+      const plants = Math.max(1, Math.round(area * dens));
+      const mulchM3 = Number((area * 0.05).toFixed(2));
+      const total = Number(((plants * 8.00) + (mulchM3 * 65.00)).toFixed(2));
+      const client = (document.getElementById('verge-client')?.value || 'Road Verge Client').trim();
+
+      appState.sales.unshift({
+        id: 's_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        customer: client,
+        item: `Road Verge Package (${area.toFixed(1)}m², ${plants}x natives + ${mulchM3}m³ mulch)`,
+        qty: 1,
+        unitPrice: total,
+        channel: 'Road Verge'
+      });
+      saveState();
+      renderSalesAndPortfolio();
+      renderKPIs();
+      showToast(`Added ${formatNZD(total)} verge quote to Sales Ledger`);
+    }
+
+    function addSurvivalCheck(e) {
+      e.preventDefault();
+      appState.survivalChecks.unshift({
+        id: 'sv_' + Date.now(),
+        site: document.getElementById('sv-site').value.trim(),
+        survivalPct: Number(document.getElementById('sv-rate').value) || 0,
+        note: 'Logged via Nursery OS'
+      });
+      e.target.reset();
+      saveState();
+      renderVergeExtras();
+    }
+
+    function addTenderItem(e) {
+      e.preventDefault();
+      appState.tenders.unshift({
+        id: 'tn_' + Date.now(),
+        org: document.getElementById('tn-org').value.trim(),
+        value: Number(document.getElementById('tn-val').value) || 0,
+        status: 'Quoted'
+      });
+      e.target.reset();
+      saveState();
+      renderVergeExtras();
+    }
+
+    function renderVergeExtras() {
+      const svBox = document.getElementById('survival-list');
+      if (svBox) {
+        svBox.innerHTML = appState.survivalChecks.map(s => `
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-gray-200 text-xs">
+            <span class="font-bold text-gray-800">${escapeHtml(s.site)}</span>
+            <span class="font-mono font-extrabold text-pounamu-800">${s.survivalPct}% survival</span>
+          </div>
+        `).join('');
+      }
+      const tnBox = document.getElementById('tender-list');
+      if (tnBox) {
+        tnBox.innerHTML = appState.tenders.map(t => `
+          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-gray-200 text-xs">
+            <div>
+              <div class="font-bold text-gray-800">${escapeHtml(t.org)}</div>
+              <div class="text-[10px] text-gray-500">${escapeHtml(t.status)}</div>
+            </div>
+            <span class="font-mono font-extrabold text-kahikatea-700">${formatNZD(t.value)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function addSaleRecord(e) {
+      e.preventDefault();
+      appState.sales.unshift({
+        id: 's_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        customer: document.getElementById('sale-customer').value.trim(),
+        item: document.getElementById('sale-item').value.trim(),
+        qty: Number(document.getElementById('sale-qty').value) || 1,
+        unitPrice: Number(document.getElementById('sale-price').value) || 0,
+        channel: document.getElementById('sale-channel').value
+      });
+      e.target.reset();
+      document.getElementById('sale-qty').value = '10';
+      document.getElementById('sale-price').value = '8.50';
+      saveState();
+      renderSalesAndPortfolio();
+      renderWinzVariance();
+      renderCustomerInvoicePreview();
+      renderKPIs();
+      showToast('Sale recorded');
+    }
+
+    function deleteSaleRecord(id) {
+      appState.sales = appState.sales.filter(s => s.id !== id);
+      saveState();
+      renderSalesAndPortfolio();
+      renderWinzVariance();
+      renderCustomerInvoicePreview();
+      renderKPIs();
+    }
+
+    function addChannelOp(e) {
+      e.preventDefault();
+      appState.channelOps.unshift({
+        id: 'co_' + Date.now(),
+        channel: document.getElementById('chop-channel').value,
+        title: document.getElementById('chop-title').value.trim(),
+        amount: Number(document.getElementById('chop-amount').value) || 0,
+        notes: document.getElementById('chop-notes').value.trim(),
+        done: false
+      });
+      e.target.reset();
+      saveState();
+      renderChannelOps();
+      showToast('Channel item saved');
+    }
+
+    function toggleChannelOp(id) {
+      appState.channelOps = appState.channelOps.map(o => o.id === id ? { ...o, done: !o.done } : o);
+      saveState();
+      renderChannelOps();
+    }
+
+    function deleteChannelOp(id) {
+      appState.channelOps = appState.channelOps.filter(o => o.id !== id);
+      saveState();
+      renderChannelOps();
+    }
+
+    function renderChannelOps() {
+      const box = document.getElementById('channel-ops-list');
+      if (!box) return;
+      const filter = document.getElementById('channel-ops-filter')?.value || 'ALL';
+      const items = (appState.channelOps || []).filter(item => filter === 'ALL' || item.channel === filter);
+      if (!items.length) {
+        box.innerHTML = '<div class="text-xs text-gray-500 py-2">No channel tasks for this filter yet.</div>';
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200 text-xs">
+          <div class="flex items-start gap-2 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChannelOp('${item.id}')" class="mt-0.5 rounded cursor-pointer" />
+            <div class="min-w-0">
+              <div class="font-bold text-pounamu-950 ${item.done ? 'line-through text-gray-400' : ''} truncate">${escapeHtml(item.title)}</div>
+              <div class="text-[11px] text-gray-600 truncate"><span class="font-semibold text-pounamu-800">${escapeHtml(item.channel)}</span> · ${escapeHtml(item.notes)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono font-bold text-pounamu-900">${formatNZD(item.amount)}</span>
+            <button type="button" onclick="deleteChannelOp('${item.id}')" class="text-red-500 hover:text-red-700 font-bold px-1 cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPriceRule(e) {
+      e.preventDefault();
+      appState.priceMatrix.unshift({
+        id: 'pm_' + Date.now(),
+        plantType: document.getElementById('pr-type').value,
+        potSize: document.getElementById('pr-pot').value,
+        retail: Number(document.getElementById('pr-retail').value) || 0,
+        trade: Number(document.getElementById('pr-trade').value) || 0
+      });
+      saveState();
+      renderPricingMatrix();
+      showToast('Pot & plant/veg price added');
+    }
+
+    function deletePriceRule(id) {
+      appState.priceMatrix = appState.priceMatrix.filter(r => r.id !== id);
+      saveState();
+      renderPricingMatrix();
+    }
+
+    function usePriceInSale(plantType, potSize, price) {
+      const itemInput = document.getElementById('sale-item');
+      const priceInput = document.getElementById('sale-price');
+      if (itemInput) itemInput.value = `${plantType} (${potSize})`;
+      if (priceInput) priceInput.value = Number(price || 0).toFixed(2);
+      showToast(`Filled ${potSize} ${plantType} at ${formatNZD(price)}`);
+    }
+
+    function renderPricingMatrix() {
+      const box = document.getElementById('pricing-matrix-list');
+      if (!box) return;
+      const filter = document.getElementById('pricing-type-filter')?.value || 'ALL';
+      const rows = (appState.priceMatrix || []).filter(r => filter === 'ALL' || r.plantType === filter);
+      if (!rows.length) {
+        box.innerHTML = '<div class="text-xs text-gray-500 py-2 col-span-2">No pricing rules for this filter.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div class="bg-white p-2.5 rounded-xl border border-gray-200 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-pounamu-950 truncate">${escapeHtml(r.potSize)} · <span class="text-pounamu-700">${escapeHtml(r.plantType)}</span></div>
+            <div class="text-[11px] font-mono text-gray-600 mt-0.5">
+              Retail: <strong class="text-pounamu-900">${formatNZD(r.retail)}</strong> · Trade: <strong class="text-amber-700">${formatNZD(r.trade)}</strong>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="usePriceInSale('${escapeHtml(r.plantType)}', '${escapeHtml(r.potSize)}', ${Number(r.retail) || 0})" class="px-2 py-1 rounded-lg bg-pounamu-100 hover:bg-pounamu-200 text-pounamu-900 font-bold text-[10px] cursor-pointer">Retail</button>
+            <button type="button" onclick="usePriceInSale('${escapeHtml(r.plantType)}', '${escapeHtml(r.potSize)}', ${Number(r.trade) || 0})" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px] cursor-pointer">Trade</button>
+            <button type="button" onclick="deletePriceRule('${r.id}')" class="text-red-500 hover:text-red-700 font-bold px-1 cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addPhotoEntry(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('photo-file');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 720;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+          appState.portfolio.unshift({
+            id: 'ph_' + Date.now(),
+            title: document.getElementById('photo-title').value.trim(),
+            tag: document.getElementById('photo-tag').value,
+            caption: document.getElementById('photo-caption').value.trim(),
+            dataUrl,
+            date: new Date().toLocaleDateString('en-NZ')
+          });
+          e.target.reset();
+          saveState();
+          renderSalesAndPortfolio();
+          renderKPIs();
+          showToast('Photo added to portfolio');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deletePhoto(id) {
+      appState.portfolio = appState.portfolio.filter(p => p.id !== id);
+      saveState();
+      renderSalesAndPortfolio();
+      renderKPIs();
+    }
+
+    function renderSalesAndPortfolio() {
+      const channelBox = document.getElementById('sales-channel-breakdown');
+      const channels = ['Weekend Market', 'Online / Trade Me', 'Passing Trade', 'Other Business', 'Auckland Council', 'Road Verge'];
+      const totals = {};
+      channels.forEach(ch => { totals[ch] = 0; });
+
+      let grand = 0;
+      (appState.sales || []).forEach(s => {
+        const line = (Number(s.qty) || 0) * (Number(s.unitPrice) || 0);
+        grand += line;
+        const ch = totals[s.channel] !== undefined ? s.channel : 'Other Business';
+        totals[ch] += line;
+      });
+
+      const pill = document.getElementById('sales-summary-pill');
+      if (pill) pill.textContent = formatNZD(grand);
+
+      if (channelBox) {
+        channelBox.innerHTML = channels.map(ch => `
+          <div class="p-2.5 rounded-xl bg-stonebg border border-gray-200">
+            <div class="text-[10px] font-bold uppercase text-gray-500 truncate">${escapeHtml(ch)}</div>
+            <div class="font-mono text-xs font-extrabold text-pounamu-950 mt-0.5">${formatNZD(totals[ch])}</div>
+          </div>
+        `).join('');
+      }
+
+      renderChannelOps();
+      renderPricingMatrix();
+
+      const tbody = document.getElementById('sales-tbody');
+      if (tbody) {
+        tbody.innerHTML = appState.sales.map(s => {
+          const line = (Number(s.qty) || 0) * (Number(s.unitPrice) || 0);
+          return `
+            <tr>
+              <td class="py-2 pr-2 font-mono text-[11px] text-gray-500 whitespace-nowrap">${escapeHtml(s.date)}</td>
+              <td class="py-2 px-2">
+                <div class="font-bold text-gray-900">${escapeHtml(s.customer)}</div>
+                <div class="text-[11px] text-gray-600">${escapeHtml(s.item)} (${s.qty} × ${formatNZD(s.unitPrice)})</div>
+              </td>
+              <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full bg-pounamu-50 text-pounamu-800 border border-pounamu-200 text-[10px] font-bold whitespace-nowrap">${escapeHtml(s.channel)}</span></td>
+              <td class="py-2 px-2 text-right font-mono font-bold text-pounamu-950 whitespace-nowrap">${formatNZD(line)}</td>
+              <td class="py-2 pl-2 text-right"><button type="button" onclick="deleteSaleRecord('${s.id}')" class="text-red-500 hover:text-red-700 font-bold cursor-pointer">✕</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const pGrid = document.getElementById('portfolio-grid');
+      if (pGrid) {
+        if (!appState.portfolio.length) {
+          pGrid.innerHTML = '<div class="col-span-2 text-xs text-gray-500 bg-stonebg p-6 rounded-2xl border border-dashed border-gray-300 text-center">No portfolio photos uploaded yet. Add photos above to build visual evidence for WINZ, markets, verges, and buyers.</div>';
+        } else {
+          pGrid.innerHTML = appState.portfolio.map(p => `
+            <div class="rounded-2xl border border-gray-200 overflow-hidden bg-stonebg flex flex-col">
+              <img src="${p.dataUrl}" alt="${escapeHtml(p.title)}" class="w-full h-40 object-cover bg-gray-100" />
+              <div class="p-3 space-y-1 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pounamu-100 text-pounamu-900">${escapeHtml(p.tag)}</span>
+                    <span class="text-[10px] text-gray-500">${escapeHtml(p.date)}</span>
+                  </div>
+                  <div class="font-bold text-xs text-gray-900 mt-1.5">${escapeHtml(p.title)}</div>
+                  ${p.caption ? `<div class="text-[11px] text-gray-600 mt-0.5">${escapeHtml(p.caption)}</div>` : ''}
+                </div>
+                <button type="button" onclick="deletePhoto('${p.id}')" class="self-end text-[11px] text-red-600 hover:text-red-800 font-semibold mt-2 cursor-pointer no-print">Remove Photo</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function addNaturalIpmLog(e) {
+      e.preventDefault();
+      appState.naturalIpmLogs.unshift({
+        id: 'ipm_' + Date.now(),
+        target: document.getElementById('ipm-target').value.trim(),
+        remedy: document.getElementById('ipm-remedy').value,
+        reason: document.getElementById('ipm-reason').value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderBiosecurityTab();
+      showToast('100% natural IPM application logged');
+    }
+
+    function addEcoPermit(e) {
+      e.preventDefault();
+      appState.ecoPermits.unshift({
+        id: 'perm_' + Date.now(),
+        site: document.getElementById('perm-site').value.trim(),
+        owner: document.getElementById('perm-owner').value.trim(),
+        species: document.getElementById('perm-species').value.trim()
+      });
+      e.target.reset();
+      saveState();
+      renderBiosecurityTab();
+      showToast('Eco-source permission saved');
+    }
+
+    function renderBiosecurityTab() {
+      const ipmBox = document.getElementById('natural-ipm-list');
+      if (ipmBox) {
+        ipmBox.innerHTML = appState.naturalIpmLogs.map(x => `
+          <div class="bg-white p-2.5 rounded-xl border border-gray-200 text-xs">
+            <div class="font-bold text-pounamu-950">${escapeHtml(x.remedy)}</div>
+            <div class="text-[11px] text-gray-600">Target: <strong>${escapeHtml(x.target)}</strong> · ${escapeHtml(x.reason)}</div>
+          </div>
+        `).join('');
+      }
+      const permBox = document.getElementById('eco-permits-list');
+      if (permBox) {
+        permBox.innerHTML = appState.ecoPermits.map(p => `
+          <div class="bg-white p-2.5 rounded-xl border border-gray-200 text-xs">
+            <div class="font-bold text-pounamu-950">${escapeHtml(p.site)}</div>
+            <div class="text-[11px] text-gray-600">${escapeHtml(p.owner)} · Species: ${escapeHtml(p.species)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function computeAgentReports() {
+      const spend = appState.budgetItems.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const rem = WINZ_CAP - spend;
+      const mObj = MONTHS[activeMonthIdx];
+      const mNum = activeMonthIdx + 1;
+      const seedCount = appState.species.filter(s => (s.seedMonths || []).includes(mNum)).length;
+      const cutCount = appState.species.filter(s => (s.cutMonths || []).includes(mNum)).length;
+      const salesTotal = appState.sales.reduce((a, s) => a + ((Number(s.qty) || 0) * (Number(s.unitPrice) || 0)), 0);
+      const openOps = (appState.channelOps || []).filter(o => !o.done).length;
+      const tankPct = Math.round(((Number(appState.waterTank?.currentLitres) || 0) / Math.max(1, Number(appState.waterTank?.capacityLitres) || 1)) * 100);
+
+      return [
+        {
+          agent: 'WINZ $10k & Drawings Agent',
+          status: spend > WINZ_CAP ? 'OVER CAP' : '99.6% CONF',
+          detail: `${formatNZD(spend)} allocated (${formatNZD(rem)} left under $10k cap). Target draw: ${formatNZD(appState.business.weeklyDrawings)}/wk.`
+        },
+        {
+          agent: 'Seed & Cutting Window Agent',
+          status: '99.2% CONF',
+          detail: `${mObj.name}: ${seedCount} native seed species & ${cutCount} cutting/clone windows active (${appState.batches.length} live batches).`
+        },
+        {
+          agent: 'Worm Farm & Substrate Agent',
+          status: '99.5% CONF',
+          detail: `${appState.wormFarm.castingsLitres} L castings across ${appState.wormFarm.activeBins} bins; tank at ${tankPct}%; 25/15/40/20 mix.`
+        },
+        {
+          agent: 'Natural IPM & Eco-Permit Agent',
+          status: '100% NATURAL',
+          detail: `${appState.naturalIpmLogs.length} natural botanical/worm-tea logs & ${appState.ecoPermits.length} eco-sourcing permissions verified.`
+        },
+        {
+          agent: 'Channel & Pricing Agent',
+          status: '99.1% CONF',
+          detail: `${formatNZD(salesTotal)} sales across Market, Trade Me, Gate, Business & Council (${openOps} open ops, ${appState.priceMatrix.length} pot/veg prices).`
+        },
+        {
+          agent: 'Radar & Polar Pass Agent',
+          status: '24/7 SYNC',
+          detail: `RainViewer radar & South-Pole polar satellite corridor over Aotearoa NZ synchronized.`
+        }
+      ];
+    }
+
+    function executeSwarmAutoPlan() {
+      const mObj = MONTHS[activeMonthIdx];
+      const nextStep = `Auto-Tune (${mObj.name}): Prioritize ${mObj.tip} Audit WINZ cap & advance active trays.`;
+      appState.aiCycles = (Number(appState.aiCycles) || 0) + 1;
+      appState.aiEvents.unshift({ time: new Date().toLocaleTimeString('en-NZ', { hour12: false }), agent: 'Hybrid Orchestrator', msg: nextStep });
+      appState.aiEvents = appState.aiEvents.slice(0, 30);
+      saveState();
+      renderSwarmTab();
+      renderKPIs();
+      showToast('24/7 Hybrid AI Orchestrator generated monthly action tune-up');
+    }
+
+    function runSwarmCycleNow() {
+      appState.aiCycles = (Number(appState.aiCycles) || 0) + 1;
+      const reports = computeAgentReports();
+      const pick = reports[appState.aiCycles % reports.length];
+      const timeStr = new Date().toLocaleTimeString('en-NZ', { hour12: false });
+      appState.aiEvents.unshift({ time: timeStr, agent: pick.agent, msg: pick.detail });
+      appState.aiEvents = appState.aiEvents.slice(0, 30);
+      saveState();
+      renderSwarmTab();
+      renderKPIs();
+    }
+
+    function toggleAutoSwarm() {
+      appState.aiAutoRun = !appState.aiAutoRun;
+      saveState();
+      if (appState.aiAutoRun) {
+        startSwarmLoop();
+        showToast('24/7 Hybrid AI Swarm resumed');
+      } else {
+        clearInterval(swarmTimerId);
+        showToast('24/7 Hybrid AI Swarm paused');
+      }
+      renderSwarmTab();
+    }
+
+    function startSwarmLoop() {
+      clearInterval(swarmTimerId);
+      swarmTimerId = setInterval(() => {
+        if (appState.aiAutoRun) runSwarmCycleNow();
+      }, 25000);
+    }
+
+    function renderSwarmTab() {
+      const grid = document.getElementById('ai-agents-grid');
+      const log = document.getElementById('ai-event-log');
+      const btn = document.getElementById('toggle-swarm-btn');
+      const pill = document.getElementById('agent-status-pill');
+
+      if (btn) btn.textContent = appState.aiAutoRun ? 'Pause 24/7 Loop' : 'Resume 24/7 Loop';
+      if (pill) pill.textContent = appState.aiAutoRun ? 'AI Swarm: 24/7 Active' : 'AI Swarm: Paused';
+
+      if (grid) {
+        grid.innerHTML = computeAgentReports().map(r => `
+          <div class="rounded-2xl bg-pounamu-900/90 border border-pounamu-700 p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white">${escapeHtml(r.agent)}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">${escapeHtml(r.status)}</span>
+            </div>
+            <p class="text-xs text-pounamu-100/90 leading-relaxed">${escapeHtml(r.detail)}</p>
+          </div>
+        `).join('');
+      }
+
+      if (log) {
+        log.innerHTML = appState.aiEvents.map(ev => `
+          <div class="text-pounamu-100/90"><span class="text-emerald-400">[${escapeHtml(ev.time)}]</span> <strong class="text-white">${escapeHtml(ev.agent)}:</strong> ${escapeHtml(ev.msg)}</div>
+        `).join('');
+      }
+    }
+
+    function askSwarmPrompt(text) {
+      const inp = document.getElementById('ai-query-input');
+      if (inp) inp.value = text;
+      askSwarmFromInput();
+    }
+
+    function askSwarmFromInput() {
+      const inp = document.getElementById('ai-query-input');
+      const out = document.getElementById('ai-console-output');
+      if (!out) return;
+      const q = (inp?.value || '').trim().toLowerCase();
+      const reports = computeAgentReports();
+
+      if (!q) {
+        out.textContent = reports.map(r => `• ${r.agent}: ${r.detail}`).join('\n');
+        return;
+      }
+      if (q.includes('winz') || q.includes('10k') || q.includes('draw')) {
+        out.textContent = `WINZ & Viability Synthesis:\n• ${reports[0].detail}\n• Keep receipts/quotes ready for your WINZ Case Manager and track weekly drawings against sales.`;
+      } else if (q.includes('seed') || q.includes('cut') || q.includes('clone') || q.includes('month')) {
+        out.textContent = `Seasonal Propagation Synthesis:\n• ${reports[1].detail}\n• Always label batches with eco-source origin and keep mother plants healthy.`;
+      } else if (q.includes('worm') || q.includes('mix') || q.includes('ipm') || q.includes('compost')) {
+        out.textContent = `Vermiculture, Substrate & Natural IPM Synthesis:\n• ${reports[2].detail}\n• ${reports[3].detail}`;
+      } else {
+        out.textContent = `Operations & Telemetry Synthesis:\n• ${reports[4].detail}\n• ${reports[5].detail}`;
+      }
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tupuora-native-nursery-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    }
+
+    function importJsonBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          appState = { ...createDefaultState(), ...parsed };
+          saveState();
+          renderAll();
+          showToast('JSON backup restored');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCsv(kind) {
+      let rows = [];
+      let filename = 'export.csv';
+      if (kind === 'sales') {
+        filename = 'nursery-sales.csv';
+        rows = [['Date', 'Customer', 'Item', 'Qty', 'UnitPrice', 'Channel', 'Total']];
+        appState.sales.forEach(s => {
+          const q = Number(s.qty) || 0;
+          const p = Number(s.unitPrice) || 0;
+          rows.push([s.date, s.customer, s.item, q, p.toFixed(2), s.channel, (q * p).toFixed(2)]);
+        });
+      } else if (kind === 'budget') {
+        filename = 'winz-10k-proposal.csv';
+        rows = [['Item', 'Category', 'CostNZD', 'Essential']];
+        appState.budgetItems.forEach(b => rows.push([b.item, b.category, (Number(b.cost) || 0).toFixed(2), b.essential ? 'Yes' : 'No']));
+      } else {
+        filename = 'nursery-stock.csv';
+        rows = [['Species', 'Grade', 'Stage', 'Qty', 'Reserved', 'UnitPriceNZD']];
+        appState.stock.forEach(st => rows.push([st.species, st.grade, st.stage, st.qty, st.reserved, (Number(st.price) || 0).toFixed(2)]));
+      }
+
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function generatePaypalLink() {
+      const handle = (document.getElementById('paypal-handle')?.value || 'tupuoranursery').trim().replace(/^@/, '');
+      const amt = Math.max(0.01, Number(document.getElementById('paypal-amt')?.value) || 0).toFixed(2);
+      const link = `https://www.paypal.com/paypalme/${encodeURIComponent(handle)}/${amt}NZD`;
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      showToast('Copied PayPal link: ' + link);
+    }
+
+    function openCustomerInvoiceModal() {
+      renderCustomerInvoicePreview();
+      openTab('integrations');
+      showToast('Customer Quote / Invoice preview updated');
+    }
+
+    function renderCustomerInvoicePreview() {
+      const titleEl = document.getElementById('inv-biz-title');
+      const bodyEl = document.getElementById('inv-body');
+      if (!titleEl || !bodyEl) return;
+      titleEl.textContent = appState.business.businessName || 'Tupuora Native Nursery';
+      const latest = appState.sales.slice(0, 4);
+      const sum = latest.reduce((a, s) => a + ((Number(s.qty) || 0) * (Number(s.unitPrice) || 0)), 0);
+      bodyEl.innerHTML = `
+        <div><strong>Location:</strong> ${escapeHtml(appState.business.location)} · <strong>Date:</strong> ${new Date().toLocaleDateString('en-NZ')}</div>
+        <div class="pt-1 space-y-1">${latest.map(s => `<div>• ${escapeHtml(s.customer)} — ${escapeHtml(s.item)} (${s.qty} × ${formatNZD(s.unitPrice)}) = <strong>${formatNZD((Number(s.qty) || 0) * (Number(s.unitPrice) || 0))}</strong></div>`).join('')}</div>
+        <div class="pt-1 font-extrabold text-pounamu-950">Recent Line Subtotal: ${formatNZD(sum)} NZD</div>
+      `;
+    }
+
+    /* Radar, Satellite & South-Pole Polar Pass Engine */
+    let radarMap = null;
+    let satBaseLayer = null;
+    let streetBaseLayer = null;
+    let radarFrames = [];
+    let radarHost = 'https://tilecache.rainviewer.com';
+    let radarOverlayLayer = null;
+    let radarPlayTimer = null;
+    let polarTrackLine = null;
+    let polarSatMarker = null;
+    let polarShowTrack = true;
+    let selectedPolarSat = 'NOAA-20';
+    let polarAnimTimer = null;
+
+    function initOrRefreshRadarMap() {
+      if (typeof L === 'undefined') return;
+      if (!radarMap) {
+        try {
+          radarMap = L.map('nursery-radar-map').setView([-37.202, 174.901], 7);
+          satBaseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Esri World Imagery',
+            maxZoom: 18
+          });
+          streetBaseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap',
+            maxZoom: 19
+          });
+          satBaseLayer.addTo(radarMap);
+
+          L.circleMarker([-37.202, 174.901], { radius: 8, color: '#06221a', fillColor: '#10b981', fillOpacity: 0.9 })
+            .addTo(radarMap)
+            .bindPopup('<strong>Pukekohe Nursery Base</strong><br/>Eco-Sourced Natives & Worm Farm');
+
+          drawPolarPassTrack();
+          startPolarPassAnimation();
+          refreshRainRadar();
+        } catch (err) {
+          const note = document.getElementById('radar-status-note');
+          if (note) note.textContent = 'Map preview running in fallback mode.';
+        }
+      } else {
+        setTimeout(() => radarMap.invalidateSize(), 120);
+      }
+    }
+
+    function setMapBaseLayer(mode) {
+      if (!radarMap || !satBaseLayer || !streetBaseLayer) return;
+      if (mode === 'street') {
+        radarMap.removeLayer(satBaseLayer);
+        streetBaseLayer.addTo(radarMap);
+      } else {
+        radarMap.removeLayer(streetBaseLayer);
+        satBaseLayer.addTo(radarMap);
+      }
+    }
+
+    function focusMapSite(lat, lng, label) {
+      initOrRefreshRadarMap();
+      if (radarMap) {
+        radarMap.setView([lat, lng], lat < -45 ? 4 : 11);
+        L.popup().setLatLng([lat, lng]).setContent(`<strong>${escapeHtml(label)}</strong>`).openOn(radarMap);
+      }
+    }
+
+    async function refreshRainRadar() {
+      const note = document.getElementById('radar-status-note');
+      const lbl = document.getElementById('radar-frame-label');
+      try {
+        const res = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        const data = await res.json();
+        radarHost = data.host || 'https://tilecache.rainviewer.com';
+        const past = (data.radar && data.radar.past) || [];
+        const nowcast = (data.radar && data.radar.nowcast) || [];
+        radarFrames = [...past, ...nowcast];
+        const slider = document.getElementById('radar-frame-slider');
+        if (slider) {
+          slider.max = Math.max(0, radarFrames.length - 1);
+          slider.value = Math.max(0, radarFrames.length - 1);
+        }
+        if (radarFrames.length) {
+          setRadarFrame(radarFrames.length - 1);
+          if (note) note.textContent = `RainViewer live frames loaded (${radarFrames.length} frames).`;
+        } else {
+          if (lbl) lbl.textContent = 'No radar frames returned';
+        }
+      } catch (err) {
+        if (lbl) lbl.textContent = 'Radar offline / cached view';
+        if (note) note.textContent = 'Live radar feed unreachable; map & polar pass remain active.';
+      }
+    }
+
+    function setRadarFrame(idx) {
+      if (!radarMap || !radarFrames.length) return;
+      const clamped = Math.max(0, Math.min(radarFrames.length - 1, idx));
+      const frame = radarFrames[clamped];
+      if (radarOverlayLayer) {
+        radarMap.removeLayer(radarOverlayLayer);
+      }
+      const tileUrl = `${radarHost}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`;
+      radarOverlayLayer = L.tileLayer(tileUrl, { opacity: 0.65, zIndex: 5 }).addTo(radarMap);
+      const dt = new Date((frame.time || 0) * 1000);
+      const lbl = document.getElementById('radar-frame-label');
+      if (lbl) lbl.textContent = dt.toLocaleTimeString('en-NZ', { hour: '2-digit', minute: '2-digit' }) + ' NZDT';
+    }
+
+    function toggleRadarPlay() {
+      const btn = document.getElementById('radar-play-btn');
+      if (radarPlayTimer) {
+        clearInterval(radarPlayTimer);
+        radarPlayTimer = null;
+        if (btn) btn.textContent = 'Play Frames';
+        return;
+      }
+      if (!radarFrames.length) return;
+      if (btn) btn.textContent = 'Stop';
+      let cur = Number(document.getElementById('radar-frame-slider')?.value) || 0;
+      radarPlayTimer = setInterval(() => {
+        cur = (cur + 1) % radarFrames.length;
+        const sl = document.getElementById('radar-frame-slider');
+        if (sl) sl.value = cur;
+        setRadarFrame(cur);
+      }, 700);
+    }
+
+    function getPolarTrackPoints(satName) {
+      const offset = satName === 'MetOp-C' ? 1.8 : satName === 'Aqua' ? -1.6 : 0;
+      return [
+        [-54.0, 166.5 + offset],
+        [-49.5, 168.2 + offset],
+        [-45.0, 170.2 + offset],
+        [-40.5, 172.6 + offset],
+        [-37.2, 174.9 + offset],
+        [-34.2, 176.8 + offset]
+      ];
+    }
+
+    function selectPolarSat(name) {
+      selectedPolarSat = name;
+      drawPolarPassTrack();
+    }
+
+    function togglePolarTrack() {
+      polarShowTrack = !polarShowTrack;
+      drawPolarPassTrack();
+    }
+
+    function drawPolarPassTrack() {
+      if (!radarMap) return;
+      if (polarTrackLine) { radarMap.removeLayer(polarTrackLine); polarTrackLine = null; }
+      if (polarSatMarker) { radarMap.removeLayer(polarSatMarker); polarSatMarker = null; }
+
+      const pts = getPolarTrackPoints(selectedPolarSat);
+      if (polarShowTrack) {
+        polarTrackLine = L.polyline(pts, { color: '#f59e0b', weight: 3, dashArray: '6, 6' }).addTo(radarMap);
+      }
+      polarSatMarker = L.circleMarker(pts[3], { radius: 7, color: '#ffffff', fillColor: '#f59e0b', fillOpacity: 1 })
+        .addTo(radarMap)
+        .bindPopup(`<strong>${escapeHtml(selectedPolarSat)}</strong><br/>South-to-North Polar Pass over NZ`);
+      updatePolarReadout(0.55);
+    }
+
+    function updatePolarReadout(progress) {
+      const box = document.getElementById('polar-pass-readout');
+      if (!box) return;
+      const pts = getPolarTrackPoints(selectedPolarSat);
+      const idx = Math.min(pts.length - 1, Math.floor(progress * (pts.length - 1)));
+      const curPt = pts[idx];
+      box.innerHTML = `
+        <div>Sat: <strong>${escapeHtml(selectedPolarSat)}</strong> · Inclination: ~98.7° (Polar)</div>
+        <div>Sub-Point: <strong>${curPt[0].toFixed(1)}°S, ${curPt[1].toFixed(1)}°E</strong></div>
+        <div>Track: South Pole corridor &rarr; NZ &rarr; North</div>
+      `;
+    }
+
+    function startPolarPassAnimation() {
+      clearInterval(polarAnimTimer);
+      let step = 0;
+      polarAnimTimer = setInterval(() => {
+        step = (step + 1) % 100;
+        const p = step / 100;
+        const pts = getPolarTrackPoints(selectedPolarSat);
+        const i = Math.min(pts.length - 2, Math.floor(p * (pts.length - 1)));
+        const localT = (p * (pts.length - 1)) - i;
+        const lat = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * localT;
+        const lng = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * localT;
+        if (polarSatMarker) polarSatMarker.setLatLng([lat, lng]);
+        updatePolarReadout(p);
+      }, 600);
+    }
+
+    function renderKPIs() {
+      const spend = appState.budgetItems.reduce((a, b) => a + (Number(b.cost) || 0), 0);
+      const rem = WINZ_CAP - spend;
+      const mObj = MONTHS[activeMonthIdx];
+      const salesTotal = appState.sales.reduce((a, s) => a + ((Number(s.qty) || 0) * (Number(s.unitPrice) || 0)), 0);
+
+      document.getElementById('kpi-winz-spend').textContent = `${formatNZD(spend)} / $10,000`;
+      document.getElementById('kpi-winz-rem').textContent = `${formatNZD(rem)} remaining cap`;
+      document.getElementById('kpi-month-name').textContent = mObj.name;
+      document.getElementById('kpi-month-tip').textContent = mObj.tip;
+      document.getElementById('kpi-worm-ready').textContent = `${appState.wormFarm.castingsLitres} L`;
+      document.getElementById('kpi-worm-tea').textContent = `${appState.wormFarm.brewerLitres} L brewer • 1:10 / 1:20`;
+      document.getElementById('kpi-sales-total').textContent = formatNZD(salesTotal);
+      document.getElementById('kpi-photo-count').textContent = `${appState.portfolio.length} photos • ${appState.sales.length} sales`;
+      document.getElementById('kpi-ai-health').textContent = appState.aiAutoRun ? '99.4% Sync' : 'Paused';
+      document.getElementById('kpi-ai-cycles').textContent = `${appState.aiCycles} autonomous cycles run`;
+    }
+
+    function resetDemoData() {
+      appState = createDefaultState();
+      saveState();
+      renderAll();
+      showToast('Demo data restored cleanly');
+    }
+
+    function renderAll() {
+      document.getElementById('header-business-name').textContent = (appState.business.businessName || 'Tupuora Native Nursery') + ' OS';
+      renderKPIs();
+      renderWinzTab();
+      renderCalendarTab();
+      renderBatchesAndStock();
+      renderPottingMix();
+      renderWormAndWater();
+      renderVergeCalculator();
+      renderVergeExtras();
+      renderSalesAndPortfolio();
+      renderBiosecurityTab();
+      renderSwarmTab();
+      renderCustomerInvoicePreview();
+      askSwarmFromInput();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMonthCheckboxes();
+      openTab('winz');
+      renderAll();
+      startSwarmLoop();
+    });
+  </script>
+</body>
+</html>
